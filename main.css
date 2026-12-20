@@ -6604,14 +6604,13 @@ button.toggleSettings,
  * Below lsits the classes and font styles for the font-awesome icons.
  */
 
-/* تعریف فونت Vazirmatn */
+/* Vazirmatn variable font — served locally; no Google Fonts request. */
 @font-face {
   font-family: 'Vazirmatn';
-  src: url("lineawesome/fonts/vazirmatn/Vazirmatn-Bold.woff2") format('woff2'),
-       url("lineawesome/fonts/vazirmatn/Vazirmatn-Bold.woff") format('woff');
-  font-weight: 900;
+  src: url("lineawesome/fonts/Vazirmatn%5Bwght%5D.woff2") format('woff2');
+  font-weight: 100 900;
   font-style: normal;
-  font-display: auto;
+  font-display: swap;
 }
 
 /* تعریف فونت Line Awesome */
