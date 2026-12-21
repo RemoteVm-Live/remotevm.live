@@ -160,7 +160,7 @@
             color: var(--color-text-tertiary);
             border-left: 1px solid var(--color-border);
             border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
-            transition: all 0.15s ease;
+            transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out, transform 120ms ease-out, box-shadow 120ms ease-out;
         }
 
         .toolbar__drag-handle:hover {
@@ -2583,10 +2583,10 @@
             // Pointer Events are primary; Touch Events provide a fallback for touch-only WebViews.
             let activePointerId = null;
             let activeTouchId = null;
-            let lastTouchPointerAt = 0;
+            let lastTouchPointerAt = -Infinity;
 
             canvasWrapper.addEventListener('pointerdown', e => {
-                if (State.isViewer || activePointerId !== null || activeTouchId !== null) return;
+                if (State.isViewer || e.target !== canvas || activePointerId !== null || activeTouchId !== null) return;
                 if (e.pointerType === 'mouse' && e.button !== 0) return;
                 if (e.pointerType === 'touch') lastTouchPointerAt = performance.now();
                 activePointerId = e.pointerId;
@@ -2618,7 +2618,7 @@
 
             // Native touch fallback; suppress duplicate events when Pointer Events are available.
             canvasWrapper.addEventListener('touchstart', e => {
-                if (State.isViewer || activePointerId !== null || activeTouchId !== null || e.touches.length !== 1) return;
+                if (State.isViewer || e.target !== canvas || activePointerId !== null || activeTouchId !== null || e.touches.length !== 1) return;
                 if (performance.now() - lastTouchPointerAt < 750) return;
                 const touch = e.changedTouches[0] || e.touches[0];
                 activeTouchId = touch.identifier;
@@ -2658,10 +2658,19 @@
                 }
             });
             
-            // Tool buttons
-            $$('.tool-btn[data-tool]').forEach(btn => {
+            // Expose the existing keyboard shortcuts to assistive technology.
+            const toolKeys = {
+                brush: 'B', highlighter: 'H', eraser: 'E', line: 'L',
+                arrow: 'A', rectangle: 'R', circle: 'C', text: 'T', fill: 'F'
+            };
+            $('.tool-btn[data-tool]').forEach(btn => {
+                const shortcut = toolKeys[btn.dataset.tool];
+                if (shortcut) btn.setAttribute('aria-keyshortcuts', shortcut);
                 btn.addEventListener('click', () => setTool(btn.dataset.tool));
             });
+            $('#undoBtn').setAttribute('aria-keyshortcuts', 'Control+Z Meta+Z');
+            $('#redoBtn').setAttribute('aria-keyshortcuts', 'Control+Y Meta+Y Control+Shift+Z Meta+Shift+Z');
+            $('#downloadBtn').setAttribute('aria-keyshortcuts', 'Control+S Meta+S');
             
             // Color & Size
             $('#colorInput').addEventListener('input', (e) => setColor(e.target.value));
