@@ -851,6 +851,94 @@
             .side-tools { bottom: 0.35rem; }
             .header { height: 42px; min-height: 42px; }
         }
+        /* Compact, touch-friendly tool docks for tablets and phones.
+           Ignore persisted desktop drag coordinates at these breakpoints. */
+        @media (max-width: 1024px) {
+            .toolbar {
+                position: fixed !important;
+                top: auto !important;
+                right: auto !important;
+                bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: max-content !important;
+                max-width: calc(100vw - 16px) !important;
+                min-width: 0 !important;
+                max-height: 56px;
+                min-height: 48px;
+                box-sizing: border-box;
+                flex-wrap: nowrap !important;
+                justify-content: flex-start;
+                gap: 4px;
+                padding: 6px !important;
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                overscroll-behavior-x: contain;
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-x;
+            }
+            .toolbar > * { flex: 0 0 auto; }
+            .toolbar .tool-btn { flex: 0 0 40px; width: 40px; height: 40px; }
+            .toolbar__drag-handle,
+            .toolbar__reset-btn,
+            .toolbar__position-indicator { display: none !important; }
+
+            .side-tools {
+                position: fixed !important;
+                top: auto !important;
+                right: auto !important;
+                bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: max-content;
+                max-width: calc(100vw - 16px);
+                max-height: 54px;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: row !important;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 4px;
+                padding: 6px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                overscroll-behavior-x: contain;
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-x;
+            }
+            .side-tools > * { flex: 0 0 auto; }
+            .side-tools__drag-handle { display: none !important; }
+            .side-tools .tool-btn { flex: 0 0 40px; width: 40px; height: 40px; }
+            .side-tools .tool-btn::after {
+                bottom: calc(100% + 8px);
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .toolbar::-webkit-scrollbar,
+            .side-tools::-webkit-scrollbar { display: none; }
+            .toolbar,
+            .side-tools { scrollbar-width: none; }
+        }
+
+        @media (max-width: 420px) {
+            .toolbar { max-height: 52px; min-height: 48px; }
+            .side-tools { max-height: 52px; }
+        }
+
+        @media (hover: hover) {
+            .tool-btn:hover::after { opacity: 1; visibility: visible; }
+        }
+        .tool-btn:focus-visible::after { opacity: 1; visibility: visible; }
+        .tool-btn--danger { color: #f87171; }
+        .tool-btn--danger:hover { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+        #copyLinkBtn, #newRoomBtn, #stopShareBtn { display: none; }
+        body.host-stream-mode #copyLinkBtn,
+        body.host-stream-mode #newRoomBtn,
+        body.host-stream-mode #stopShareBtn { display: flex; }
+        body.viewer-mode #copyLinkBtn,
+        body.viewer-mode #newRoomBtn,
+        body.viewer-mode #stopShareBtn { display: none !important; }
+
         .viewer-mode #canvas { pointer-events: none; touch-action: auto; }
         #canvas { touch-action: none; display: block; }
         .tool-btn[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }
@@ -879,11 +967,8 @@
 
         <main class="canvas-area" id="canvasArea">
             <div class="share-box" id="shareBox">
-                <input type="text" class="share-box__input" id="viewLinkInput" readonly>
-                <button class="btn btn--secondary btn--sm" id="copyLinkBtn">کپی</button>
-                <button class="btn btn--ghost btn--sm" id="newRoomBtn" type="button">اتاق جدید</button>
-                <button class="btn btn--ghost btn--sm" id="stopShareBtn" type="button">توقف اشتراک</button>
-                <button class="btn btn--ghost btn--icon btn--sm" id="closeShareBox">✕</button>
+                <input type="text" class="share-box__input" id="viewLinkInput" readonly aria-label="لینک اشتراک تخته">
+                <button class="btn btn--ghost btn--icon btn--sm" id="closeShareBox" type="button" aria-label="بستن پنل لینک">✕</button>
             </div>
 
             <!-- Main Toolbar - Draggable -->
@@ -1007,9 +1092,24 @@
                         <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
                     </svg>
                 </button>
-                <button class="tool-btn" type="button" aria-label="دانلود تصویر" id="downloadBtn" data-tooltip="دانلود تصویر">
+                <button class="tool-btn" type="button" aria-label="دانلود تصویر" id="downloadBtn" data-tooltip="دانلود تصویر" title="دانلود تصویر">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="کپی لینک اشتراک" id="copyLinkBtn" data-tooltip="کپی لینک اشتراک" title="کپی لینک اشتراک">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ساخت اتاق جدید" id="newRoomBtn" data-tooltip="اتاق جدید" title="اتاق جدید">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14"/><path d="M20 7V4h-3"/>
+                    </svg>
+                </button>
+                <button class="tool-btn tool-btn--danger" type="button" aria-label="توقف اشتراک" id="stopShareBtn" data-tooltip="توقف اشتراک" title="توقف اشتراک">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/>
                     </svg>
                 </button>
             </div>
@@ -2018,6 +2118,7 @@
             if (!config.push) { showToast("شناسه اشتراک معتبر نیست", "error"); return; }
             stopStream();
             State.isViewer = false; document.body.classList.remove("viewer-mode");
+            document.body.classList.add("host-stream-mode");
             State.streamConfig = config; State.sharedSnapshot = createSharedSnapshot();
             State.sharedHistory = []; State.sharedRedo = []; State.connectedPeers.clear();
             const link = new URL(window.location.href); link.search = ""; link.hash = "";
@@ -2033,7 +2134,9 @@
             streamIframe.addEventListener("error", () => { State.isStreaming = false; updateStatus("بارگذاری سرویس ناموفق بود", false, { error: true }); showToast("اتصال به VDO.Ninja برقرار نشد", "error"); }, { once: true });
         }
         function startViewer(config) {
-            State.isViewer = true; State.streamConfig = config; document.body.classList.add("viewer-mode");
+            State.isViewer = true; State.streamConfig = config;
+            document.body.classList.remove("host-stream-mode");
+            document.body.classList.add("viewer-mode");
             $("#startModal").classList.remove("modal-overlay--visible"); $("#shareBox").classList.remove("share-box--visible");
             updateStatus("در حال اتصال به اتاق میزبان…", false, { busy: true });
             streamIframe = createVdoIframe("viewer", config);
@@ -2051,6 +2154,7 @@
                 streamIframe.remove(); streamIframe = null;
             }
             State.isStreaming = false; State.connectedPeers.clear(); State.streamConfig = null;
+            document.body.classList.remove("host-stream-mode");
         }
         function exitViewer() {
             stopStream(); State.isViewer = false; State.streamConfig = null;
@@ -2331,7 +2435,7 @@
             
             // Share
             $('#shareBtn').addEventListener('click', () => {
-                if (State.isStreaming) {
+                if (State.streamConfig?.mode === "stream" && !State.isViewer) {
                     $('#shareBox').classList.toggle('share-box--visible');
                 } else {
                     showModal();
