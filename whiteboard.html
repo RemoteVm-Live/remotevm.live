@@ -1675,6 +1675,7 @@
             textPos: { x: 0, y: 0 },
             screenShare: null,
             screenImage: null,
+            screenAspectRatio: null,
             isViewer: false,
             currentPath: [],
             sharedHistory: [],
@@ -1714,17 +1715,18 @@
             const maxW = container.clientWidth - 16;
             const maxH = container.clientHeight - 16;
             
+            const aspectRatio = State.screenAspectRatio || CONFIG.ASPECT_RATIO;
             let w = maxW;
-            let h = w / CONFIG.ASPECT_RATIO;
-            
+            let h = w / aspectRatio;
+
             if (h > maxH) {
                 h = maxH;
-                w = h * CONFIG.ASPECT_RATIO;
+                w = h * aspectRatio;
             }
-            
+
             const scale = Math.max(1, window.devicePixelRatio || 1);
             const internalW = Math.min(1920, w * scale);
-            const internalH = internalW / CONFIG.ASPECT_RATIO;
+            const internalH = internalW / aspectRatio;
             
             canvas.width = internalW;
             canvas.height = internalH;
@@ -1734,6 +1736,24 @@
             clearCanvas();
         }
 
+        function resizeCanvasPreservingContent() {
+            if (!canvas.width || !canvas.height) { resizeCanvas(); return; }
+            const previous = document.createElement("canvas");
+            previous.width = canvas.width; previous.height = canvas.height;
+            previous.getContext("2d").drawImage(canvas, 0, 0);
+            resizeCanvas();
+            ctx.drawImage(previous, 0, 0, canvas.width, canvas.height);
+            if (history) history.saveState(true);
+        }
+        function setScreenAspectRatio(ratio) {
+            const next = Number(ratio);
+            const normalized = Number.isFinite(next) && next >= 0.5 && next <= 3
+                ? (Math.abs(next - CONFIG.ASPECT_RATIO) < 0.01 ? null : next)
+                : null;
+            if (State.screenAspectRatio === normalized) return;
+            State.screenAspectRatio = normalized;
+            resizeCanvasPreservingContent();
+        }
         function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
 
         /* =============================================
@@ -1989,6 +2009,7 @@
                 }
                 stream.getTracks().forEach(item => item.stop());
                 State.screenShare = null; State.screenImage = null;
+                setScreenAspectRatio(null);
                 video.pause(); video.srcObject = null; video.style.display = "none";
                 $("#screenShareBtn").classList.remove("tool-btn--active");
                 showToast("اشتراک صفحه متوقف شد");
@@ -2004,6 +2025,8 @@
                 const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: false });
                 const track = stream.getVideoTracks()[0];
                 if (!track) throw new Error("No display video track");
+                const settings = track.getSettings?.() || {};
+                if (settings.width && settings.height) setScreenAspectRatio(settings.width / settings.height);
                 State.screenShare = stream; State.screenImage = video; video.srcObject = stream;
                 video.style.width = canvas.style.width; video.style.height = canvas.style.height;
                 video.style.left = "50%"; video.style.top = "50%"; video.style.transform = "translate(-50%, -50%)"; video.style.display = "block";
@@ -2014,6 +2037,7 @@
                     const sdk = State.vdo;
                     if (sdk) { try { await sdk.removeTrack(track); } catch (error) { console.warn("Screen track cleanup failed:", error); } }
                     State.screenShare = null; State.screenImage = null;
+                    setScreenAspectRatio(null);
                     video.pause(); video.srcObject = null; video.style.display = "none";
                     $("#screenShareBtn").classList.remove("tool-btn--active");
                     showToast("اشتراک صفحه متوقف شد");
@@ -2023,6 +2047,7 @@
             } catch (error) {
                 if (State.screenShare) State.screenShare.getTracks().forEach(item => item.stop());
                 State.screenShare = null; State.screenImage = null;
+                setScreenAspectRatio(null);
                 video.pause(); video.srcObject = null; video.style.display = "none";
                 $("#screenShareBtn").classList.remove("tool-btn--active");
                 showToast(error?.name === "NotAllowedError" ? "درخواست اشتراک صفحه لغو شد" : (error?.message || "خطا در اشتراک صفحه"), "error");
@@ -2061,7 +2086,7 @@
         function sendSharedHistory(uuid) {
             const snapshot = createSharedSnapshot();
             const syncVersion = ++State.syncVersion;
-            sendP2P({ drawingHistory: [], snapshot, syncVersion }, uuid);
+            sendP2P({ drawingHistory: [], snapshot, syncVersion, aspectRatio: State.screenAspectRatio || CONFIG.ASPECT_RATIO }, uuid);
         }
         function drawRemoteOperation(op) {
             if (!op || typeof op !== "object") return;
@@ -2096,6 +2121,7 @@
             if (!data || typeof data !== "object") return;
             if (data.requestHistory) { sendSharedHistory(senderUUID); return; }
             if (Array.isArray(data.drawingHistory)) {
+                if (typeof data.aspectRatio === "number") setScreenAspectRatio(data.aspectRatio);
                 const version = Number(data.syncVersion) || 0;
                 if (version && version < State.lastAppliedSyncVersion) return;
                 State.isApplyingSnapshot = true;
@@ -2171,6 +2197,8 @@
             sdk.addEventListener("track", event => {
                 if (mode !== "viewer" || !event.detail?.track || event.detail.track.kind !== "video") return;
                 const video = $("#screenShareVideo");
+                const settings = event.detail.track.getSettings?.() || {};
+                if (settings.width && settings.height) setScreenAspectRatio(settings.width / settings.height);
                 const stream = event.detail.streams?.[0] || new MediaStream([event.detail.track]);
                 video.srcObject = stream;
                 video.style.width = canvas.style.width;
@@ -2182,7 +2210,10 @@
                 const removeRemoteVideo = () => {
                     if (video.srcObject !== stream) return;
                     const hasLiveVideo = stream.getVideoTracks().some(track => track.readyState === "live");
-                    if (!hasLiveVideo) { video.pause(); video.srcObject = null; video.style.display = "none"; }
+                    if (!hasLiveVideo) {
+                        video.pause(); video.srcObject = null; video.style.display = "none";
+                        setScreenAspectRatio(null);
+                    }
                 };
                 event.detail.track.addEventListener("ended", removeRemoteVideo, { once: true });
                 stream.addEventListener("removetrack", removeRemoteVideo);
@@ -2328,6 +2359,7 @@
         async function exitViewer() {
             await stopStream(); State.isViewer = false; State.streamConfig = null; State.isStreamPaused = false;
             document.body.classList.remove("viewer-mode");
+            setScreenAspectRatio(null);
             clearCanvas(); history.clear(); State.sharedHistory = []; State.sharedRedo = [];
             const url = new URL(window.location.href); url.search = ""; url.hash = "";
             window.history.replaceState({}, "", url);
@@ -2658,6 +2690,7 @@
                 if (State.screenShare) {
                     State.screenShare.getTracks().forEach(track => track.stop());
                     State.screenShare = null; State.screenImage = null;
+                    setScreenAspectRatio(null);
                     $("#screenShareVideo").pause(); $("#screenShareVideo").srcObject = null; $("#screenShareVideo").style.display = "none";
                     $("#screenShareBtn").classList.remove("tool-btn--active");
                 }
