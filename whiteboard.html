@@ -1041,13 +1041,31 @@
             width: 48px !important; height: 48px; min-height: 48px; max-height: 48px;
             min-width: 48px; max-width: 48px !important; overflow: hidden !important;
             padding: 5px !important; border-radius: 50%;
-
+            /* A slower exit transition keeps the toolbar collapse deliberate and smooth. */
+            transition:
+                box-shadow .42s ease-in-out,
+                border-color .42s ease-in-out,
+                width .9s cubic-bezier(.25, .1, .25, 1),
+                height .9s cubic-bezier(.25, .1, .25, 1),
+                max-width .9s cubic-bezier(.25, .1, .25, 1),
+                max-height .9s cubic-bezier(.25, .1, .25, 1),
+                border-radius .85s cubic-bezier(.25, .1, .25, 1),
+                padding .85s cubic-bezier(.25, .1, .25, 1);
+            transition-delay: 0s;
         }
         .toolbar.toolbar--hover-mode.toolbar--hover-collapsed > :not(#toolbarHoverToggleBtn) {
             opacity: 0; pointer-events: none; max-width: 0 !important; flex: 0 0 0 !important;
             width: 0 !important; min-width: 0 !important; height: 0 !important;
             margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
-
+            transition:
+                opacity .72s ease-in-out,
+                max-width .88s cubic-bezier(.25, .1, .25, 1),
+                flex-basis .88s cubic-bezier(.25, .1, .25, 1),
+                width .88s cubic-bezier(.25, .1, .25, 1),
+                height .88s cubic-bezier(.25, .1, .25, 1),
+                margin .88s cubic-bezier(.25, .1, .25, 1),
+                padding .88s cubic-bezier(.25, .1, .25, 1);
+            transition-delay: 0s;
         }
         .toolbar.toolbar--hover-mode.toolbar--hover-collapsed #toolbarHoverToggleBtn {
             order: -1; width: 36px; height: 36px; flex: 0 0 36px; margin: 0;
