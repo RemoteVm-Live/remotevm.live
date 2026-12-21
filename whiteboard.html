@@ -2307,8 +2307,6 @@
                 try { await sdk.disconnect(); }
                 catch (error) { console.warn("VDO.Ninja disconnect cleanup failed:", error); }
             }
-            if (streamMessageHandler) { window.removeEventListener("message", streamMessageHandler); streamMessageHandler = null; }
-            if (streamIframe) { streamIframe.remove(); streamIframe = null; }
             State.streamConfig = null;
             document.body.classList.remove("host-stream-mode");
             if (State.isViewer && !State.screenShare) {
