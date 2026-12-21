@@ -1891,7 +1891,10 @@
                 const snapshot = document.createElement("canvas");
                 snapshot.width = Math.max(1, Math.round(canvas.width * ratio));
                 snapshot.height = Math.max(1, Math.round(canvas.height * ratio));
-                snapshot.getContext("2d").drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
+                const snapshotContext = snapshot.getContext("2d");
+                snapshotContext.fillStyle = "#ffffff";
+                snapshotContext.fillRect(0, 0, snapshot.width, snapshot.height);
+                snapshotContext.drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
                 return snapshot.toDataURL("image/jpeg", 0.48);
             } catch (error) { console.warn("Could not capture initial whiteboard state:", error); return null; }
         }
