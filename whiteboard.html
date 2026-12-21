@@ -141,9 +141,9 @@
         /* دستگیره درگ */
         .toolbar__drag-handle {
             position: absolute;
-            left: 0;
+            left: auto;
+            right: 0;
             top: 0;
-            right: 0 ;
             bottom: 0;
             width: 2rem;
             display: flex;
@@ -924,6 +924,19 @@
             .toolbar { max-height: 52px; min-height: 48px; }
             .side-tools { max-height: 52px; }
         }
+        @media (max-width: 1024px) {
+            .toolbar.toolbar--vertical {
+                top: auto !important; right: auto !important; left: 8px !important;
+                bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+                transform: none !important; width: auto !important; max-width: 56px !important;
+                max-height: calc(100dvh - 24px); min-height: 0; overflow-y: auto !important; overflow-x: hidden !important;
+                flex-direction: column !important; flex-wrap: nowrap !important;
+            }
+            .toolbar.toolbar--vertical .toolbar__divider { width: 28px; height: 1px; }
+            .toolbar.toolbar--vertical .size-control { flex-direction: column; }
+            .toolbar.toolbar--vertical .size-control__slider { transform: rotate(-90deg); width: 64px; }
+            .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) { width: 48px !important; max-width: 48px !important; }
+        }
 
         @media (hover: hover) {
             .tool-btn:hover::after { opacity: 1; visibility: visible; }
@@ -931,6 +944,30 @@
         .tool-btn:focus-visible::after { opacity: 1; visibility: visible; }
         .tool-btn--danger { color: #f87171; }
         .tool-btn--danger:hover { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+        /* Hover-collapsed and orientation modes for the main toolbar. */
+        .toolbar { transition: box-shadow .2s ease, border-color .2s ease, width .28s ease, height .28s ease, max-width .28s ease; }
+        .toolbar.toolbar--vertical { flex-direction: column; align-items: stretch; width: max-content; max-width: 72px; max-height: min(80vh, 720px); overflow-x: hidden; overflow-y: auto; padding: 8px !important; }
+        .toolbar.toolbar--vertical .toolbar__divider { width: 28px; height: 1px; margin: 3px auto; }
+        .toolbar.toolbar--vertical .size-control { flex-direction: column; min-height: 100px; }
+        .toolbar.toolbar--vertical .size-control__slider { transform: rotate(-90deg); width: 64px; }
+        .toolbar.toolbar--hover-mode { gap: 4px; }
+        .toolbar.toolbar--hover-mode > * { transition: opacity .2s ease, max-width .28s ease, flex-basis .28s ease, width .28s ease, margin .28s ease, padding .28s ease; }
+        .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) {
+            width: 48px !important; height: 48px; min-height: 48px; max-height: 48px;
+            min-width: 48px; max-width: 48px !important; overflow: hidden !important;
+            padding: 5px !important; border-radius: 50%;
+        }
+        .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) > :not(#toolbarHoverToggleBtn) {
+            opacity: 0; pointer-events: none; max-width: 0 !important; flex: 0 0 0 !important;
+            width: 0 !important; min-width: 0 !important; height: 0 !important;
+            margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
+            transition-delay: .32s;
+        }
+        .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) #toolbarHoverToggleBtn {
+            width: 36px; height: 36px; flex: 0 0 36px;
+        }
+        .toolbar__mode-btn { color: var(--color-text-secondary); }
+        .toolbar__mode-btn[aria-pressed="true"] { color: var(--color-primary); background: var(--color-primary-light); }
         #copyLinkBtn, #newRoomBtn, #stopShareBtn { display: none; }
         body.host-stream-mode #copyLinkBtn,
         body.host-stream-mode #newRoomBtn,
@@ -945,6 +982,7 @@
         .toolbar::-webkit-scrollbar { display: none; }
         .toolbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/@vdoninja/sdk@1.6.2/vdoninja-sdk.min.js" defer></script>
 </head>
 <body>
     <div class="app">
@@ -1074,6 +1112,12 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                     </svg>
+                </button>
+                <button class="tool-btn toolbar__mode-btn" type="button" id="toolbarOrientationBtn" aria-label="تغییر جهت نوار ابزار" title="تغییر جهت نوار ابزار" data-tooltip="افقی / عمودی">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="5" rx="1"/><rect x="3" y="14" width="18" height="5" rx="1"/></svg>
+                </button>
+                <button class="tool-btn toolbar__mode-btn" type="button" id="toolbarHoverToggleBtn" aria-label="فعال‌سازی نمایش با هاور" aria-pressed="false" title="نمایش جمع‌شونده با هاور" data-tooltip="نمایش با هاور">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
                 </button>
             </div>
 
@@ -1210,6 +1254,8 @@
            ============================================= */
         const CONFIG = {
             SERVER_URL: 'https://live.remotevm.ir',
+            VDO_SDK_URL: 'https://cdn.jsdelivr.net/npm/@vdoninja/sdk@1.6.2/vdoninja-sdk.min.js',
+            TOOLBAR_MODE_KEY: 'wb_toolbar_mode',
             MAX_UNDO: 100,
             ASPECT_RATIO: 16 / 9,
             UNDO_DEBOUNCE: 300,
@@ -1613,7 +1659,10 @@
             isDrawing: false,
             lastPoint: null,
             isStreaming: false,
+            isStreamPaused: false,
             streamConfig: null,
+            vdo: null,
+            vdoReady: false,
             savedState: null,
             shapeStart: null,
             textPos: { x: 0, y: 0 },
@@ -1650,7 +1699,7 @@
         let sideToolsDrag;
         let streamIframe = null;
         let streamMessageHandler = null;
-        const VDO_ORIGIN = "https://vdo.ninja";
+        let vdoConnectionPromise = null;
         const MAX_SHARED_HISTORY = 500;
 
         /* =============================================
@@ -1926,31 +1975,53 @@
            Screen Share
            ============================================= */
         async function toggleScreenShare() {
-            const video = $('#screenShareVideo');
+            const video = $("#screenShareVideo");
             if (State.screenShare) {
-                State.screenShare.getTracks().forEach(track => track.stop());
+                const stream = State.screenShare;
+                const track = stream.getVideoTracks()[0];
+                if (track && State.vdo) {
+                    try { await State.vdo.removeTrack(track); }
+                    catch (error) { console.warn("Could not remove screen-share track:", error); }
+                }
+                stream.getTracks().forEach(item => item.stop());
                 State.screenShare = null; State.screenImage = null;
-                video.pause(); video.srcObject = null; video.style.display = 'none';
-                $('#screenShareBtn').classList.remove('tool-btn--active'); showToast('اشتراک صفحه متوقف شد'); return;
+                video.pause(); video.srcObject = null; video.style.display = "none";
+                $("#screenShareBtn").classList.remove("tool-btn--active");
+                showToast("اشتراک صفحه متوقف شد");
+                return;
             }
-            if (!navigator.mediaDevices?.getDisplayMedia) { showToast('مرورگر از اشتراک‌گذاری صفحه پشتیبانی نمی‌کند', 'error'); return; }
+            if (!State.vdo || State.isViewer || State.streamConfig?.mode !== "stream") {
+                showToast("ابتدا تماس وایت‌برد را شروع کنید", "error"); return;
+            }
+            if (!navigator.mediaDevices?.getDisplayMedia) {
+                showToast("مرورگر از اشتراک‌گذاری صفحه پشتیبانی نمی‌کند", "error"); return;
+            }
             try {
                 const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: false });
-                const track = stream.getVideoTracks()[0]; if (!track) throw new Error('No display video track');
+                const track = stream.getVideoTracks()[0];
+                if (!track) throw new Error("No display video track");
                 State.screenShare = stream; State.screenImage = video; video.srcObject = stream;
                 video.style.width = canvas.style.width; video.style.height = canvas.style.height;
-                video.style.left = '50%'; video.style.top = '50%'; video.style.transform = 'translate(-50%, -50%)'; video.style.display = 'block';
+                video.style.left = "50%"; video.style.top = "50%"; video.style.transform = "translate(-50%, -50%)"; video.style.display = "block";
+                video.muted = true; video.playsInline = true;
                 await video.play();
-                track.addEventListener('ended', () => {
-                    State.screenShare = null; State.screenImage = null; video.pause(); video.srcObject = null; video.style.display = 'none';
-                    $('#screenShareBtn').classList.remove('tool-btn--active'); showToast('اشتراک صفحه متوقف شد');
+                await State.vdo.addTrack(track, stream);
+                track.addEventListener("ended", async () => {
+                    const sdk = State.vdo;
+                    if (sdk) { try { await sdk.removeTrack(track); } catch (error) { console.warn("Screen track cleanup failed:", error); } }
+                    State.screenShare = null; State.screenImage = null;
+                    video.pause(); video.srcObject = null; video.style.display = "none";
+                    $("#screenShareBtn").classList.remove("tool-btn--active");
+                    showToast("اشتراک صفحه متوقف شد");
                 }, { once: true });
-                $('#screenShareBtn').classList.add('tool-btn--active'); showToast('پیش‌نمایش زنده صفحه فعال شد');
+                $("#screenShareBtn").classList.add("tool-btn--active");
+                showToast("صفحه انتخاب‌شده برای بیننده نیز منتشر شد");
             } catch (error) {
-                if (State.screenShare) State.screenShare.getTracks().forEach(track => track.stop());
-                State.screenShare = null; State.screenImage = null; video.pause(); video.srcObject = null; video.style.display = 'none';
-                $('#screenShareBtn').classList.remove('tool-btn--active');
-                showToast(error?.name === 'NotAllowedError' ? 'درخواست اشتراک صفحه لغو شد' : 'خطا در اشتراک صفحه', 'error');
+                if (State.screenShare) State.screenShare.getTracks().forEach(item => item.stop());
+                State.screenShare = null; State.screenImage = null;
+                video.pause(); video.srcObject = null; video.style.display = "none";
+                $("#screenShareBtn").classList.remove("tool-btn--active");
+                showToast(error?.name === "NotAllowedError" ? "درخواست اشتراک صفحه لغو شد" : (error?.message || "خطا در اشتراک صفحه"), "error");
             }
         }
 
@@ -1977,10 +2048,8 @@
         }
         function normalizePoint(p) { return { x: Math.max(0, Math.min(1, p.x / canvas.width)), y: Math.max(0, Math.min(1, p.y / canvas.height)) }; }
         function sendP2P(payload, uuid) {
-            if (!streamIframe?.contentWindow) return false;
-            const message = { sendData: { overlayNinja: payload }, type: "pcs" };
-            if (uuid) message.UUID = uuid;
-            try { streamIframe.contentWindow.postMessage(message, VDO_ORIGIN); return true; }
+            if (!State.vdo) return false;
+            try { return State.vdo.sendData({ overlayNinja: payload }, uuid); }
             catch (error) { console.warn("Whiteboard data send failed:", error); updateStatus("خطا در ارسال تغییرات", false, { error: true }); return false; }
         }
         function publishOperation(operation) {
@@ -1988,7 +2057,7 @@
             State.sharedHistory.push(operation);
             if (State.sharedHistory.length > MAX_SHARED_HISTORY) State.sharedHistory.shift();
             State.sharedRedo.length = 0;
-            if (State.isStreaming) sendP2P({ drawingData: operation });
+            if (State.vdo) sendP2P({ drawingData: operation });
         }
         function createSharedSnapshot() {
             try {
@@ -1997,10 +2066,10 @@
                 snapshot.width = Math.max(1, Math.round(canvas.width * ratio));
                 snapshot.height = Math.max(1, Math.round(canvas.height * ratio));
                 const snapshotContext = snapshot.getContext("2d");
-                snapshotContext.fillStyle = "#ffffff";
-                snapshotContext.fillRect(0, 0, snapshot.width, snapshot.height);
+                // Keep the drawing layer transparent so the remote screen remains visible underneath.
+                snapshotContext.clearRect(0, 0, snapshot.width, snapshot.height);
                 snapshotContext.drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
-                return snapshot.toDataURL("image/jpeg", 0.48);
+                return snapshot.toDataURL("image/png");
             } catch (error) { console.warn("Could not capture initial whiteboard state:", error); return null; }
         }
         function sendSharedHistory(uuid) {
@@ -2076,37 +2145,65 @@
             State.sharedHistory.push(op);
             if (State.sharedHistory.length > MAX_SHARED_HISTORY) State.sharedHistory.shift();
         }
-        function attachVdoMessageHandler(iframe, mode) {
-            if (streamMessageHandler) window.removeEventListener("message", streamMessageHandler);
-            streamMessageHandler = event => {
-                if (event.origin !== VDO_ORIGIN || event.source !== iframe.contentWindow || !event.data || typeof event.data !== "object") return;
-                const message = event.data;
-                if (mode === "publish") {
-                    if (message.action === "push-connection" && message.value === true) {
-                        State.isStreaming = true;
-                        updateStatus("اتصال برقرار شد؛ منتظر بیننده", true, { transient: true });
-                    }
-                    if (message.action === "guest-connected" && message.streamID) {
-                        State.isStreaming = true;
-                        State.connectedPeers.add(message.streamID);
-                        updateStatus("بیننده متصل شد (" + State.connectedPeers.size + ")", true, { transient: true });
-                        sendSharedHistory(message.streamID);
-                    }
-                    if (message.action === "push-connection" && message.value === false && message.streamID) {
-                        State.connectedPeers.delete(message.streamID);
-                        updateStatus(State.connectedPeers.size ? "بیننده فعال: " + State.connectedPeers.size : "بیننده قطع شد؛ منتظر اتصال مجدد", false, { transient: true });
-                    }
-                    if (message.dataReceived?.overlayNinja) receiveSharedData(message.dataReceived.overlayNinja, message.UUID);
-                } else {
-                    if (message.action === "view-connection") {
-                        updateStatus(message.value ? "به اتاق متصل شدی؛ در حال همگام‌سازی" : "ارتباط با میزبان قطع شد", !!message.value, { busy: !!message.value, error: !message.value });
-                        if (message.value) sendP2P({ requestHistory: true });
-                    }
-                    if (message.action === "director-share" && message.value === false) updateStatus("اشتراک میزبان متوقف شد", false, { error: true });
-                    if (message.dataReceived?.overlayNinja) receiveSharedData(message.dataReceived.overlayNinja, message.UUID);
-                }
-            };
-            window.addEventListener("message", streamMessageHandler);
+        function attachVdoSdkHandlers(sdk, mode) {
+            sdk.addEventListener("connected", () => {
+                updateStatus(mode === "publish" ? "اتصال به سرویس برقرار شد؛ منتظر بیننده" : "به سرویس متصل شدی؛ در انتظار میزبان", false, { busy: true });
+            });
+            sdk.addEventListener("reconnecting", () => updateStatus("در حال بازیابی ارتباط…", false, { busy: true }));
+            sdk.addEventListener("reconnected", () => {
+                updateStatus("ارتباط بازیابی شد؛ همگام‌سازی وایت‌برد…", true, { transient: true });
+                if (mode === "publish") sendSharedHistory();
+                else sendP2P({ requestHistory: true });
+            });
+            sdk.addEventListener("reconnectFailed", () => updateStatus("بازیابی ارتباط ناموفق بود", false, { error: true }));
+            sdk.addEventListener("peerConnected", event => {
+                const uuid = event.detail?.uuid;
+                if (uuid) State.connectedPeers.add(uuid);
+                State.isStreaming = true;
+                updateStatus(mode === "publish" ? "بیننده متصل شد" : "ارتباط با میزبان برقرار شد", true, { transient: true });
+            });
+            sdk.addEventListener("peerDisconnected", event => {
+                if (event.detail?.uuid) State.connectedPeers.delete(event.detail.uuid);
+                State.isStreaming = State.connectedPeers.size > 0;
+                updateStatus("ارتباط همتا قطع شد؛ در انتظار اتصال مجدد", false, { transient: true });
+            });
+            sdk.addEventListener("dataChannelOpen", event => {
+                const uuid = event.detail?.uuid;
+                if (uuid) State.connectedPeers.add(uuid);
+                State.isStreaming = true;
+                if (mode === "publish") sendSharedHistory(uuid);
+                else sendP2P({ requestHistory: true }, uuid);
+            });
+            sdk.addEventListener("dataReceived", event => {
+                const payload = event.detail?.data?.overlayNinja;
+                if (payload) receiveSharedData(payload, event.detail?.uuid);
+            });
+            sdk.addEventListener("track", event => {
+                if (mode !== "viewer" || !event.detail?.track || event.detail.track.kind !== "video") return;
+                const video = $("#screenShareVideo");
+                const stream = event.detail.streams?.[0] || new MediaStream([event.detail.track]);
+                video.srcObject = stream;
+                video.style.width = canvas.style.width;
+                video.style.height = canvas.style.height;
+                video.style.left = "50%"; video.style.top = "50%"; video.style.transform = "translate(-50%, -50%)";
+                video.style.display = "block";
+                video.muted = true; video.playsInline = true;
+                video.play().catch(() => updateStatus("برای نمایش تصویر اشتراکی، پخش ویدئو را فعال کنید", false, { transient: true }));
+                event.detail.track.addEventListener("ended", () => {
+                    if (video.srcObject === stream) { video.pause(); video.srcObject = null; video.style.display = "none"; }
+                }, { once: true });
+            });
+        }
+        async function createVdoSdk(config, mode) {
+            if (typeof window.VDONinjaSDK !== "function") throw new Error("VDO.Ninja SDK بارگذاری نشده است");
+            const sdk = new window.VDONinjaSDK({ salt: "vdo.ninja", password: config.password || undefined, autoRecover: true, autoRelay: true });
+            State.vdo = sdk;
+            attachVdoSdkHandlers(sdk, mode);
+            await sdk.connect();
+            if (config.room) await sdk.joinRoom({ room: config.room, password: config.password || undefined });
+            if (mode === "publish") await sdk.announce({ streamID: config.push, room: config.room || undefined, password: config.password || undefined });
+            else await sdk.view(config.view, { audio: false, video: true });
+            return sdk;
         }
         function updateShareControl(paused) {
             const button = $("#stopShareBtn");
@@ -2120,50 +2217,72 @@
                 : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/></svg>';
             button.classList.toggle("tool-btn--danger", !paused);
         }
-        function startStream(config) {
+        async function startStream(config) {
             updateShareControl(false);
             if (config.mode === "offline") {
-                stopStream(); State.isStreaming = false; State.isViewer = false; State.streamConfig = { mode: "offline" }; document.body.classList.remove("viewer-mode");
+                await stopStream();
+                State.isStreaming = false; State.isViewer = false; State.streamConfig = { mode: "offline" };
+                document.body.classList.remove("viewer-mode");
                 $("#shareBox").classList.remove("share-box--visible");
                 updateStatus("حالت آفلاین فعال است", false, { transient: true });
                 return;
             }
             if (!config.push) { showToast("شناسه اشتراک معتبر نیست", "error"); return; }
-            stopStream();
-            State.isViewer = false; document.body.classList.remove("viewer-mode");
+            await stopStream();
+            State.isViewer = false; State.isStreamPaused = false;
+            document.body.classList.remove("viewer-mode");
             document.body.classList.add("host-stream-mode");
-            State.streamConfig = config; State.sharedSnapshot = createSharedSnapshot();
-            State.sharedHistory = []; State.sharedRedo = []; State.connectedPeers.clear();
+            State.streamConfig = config;
+            State.sharedSnapshot = createSharedSnapshot();
+            State.connectedPeers.clear();
             const link = new URL(window.location.href); link.search = ""; link.hash = "";
             link.searchParams.set("view", config.push);
             if (config.room) link.searchParams.set("room", config.room);
             if (config.password) link.searchParams.set("password", config.password);
             $("#viewLinkInput").value = link.toString();
             $("#shareBox").classList.add("share-box--visible");
-            State.isStreaming = false; updateStatus("در حال ایجاد اتاق و اتصال به VDO.Ninja…", false, { busy: true });
-            streamIframe = createVdoIframe("publish", config);
-            attachVdoMessageHandler(streamIframe, "publish");
-            streamIframe.addEventListener("load", () => updateStatus("سرویس بارگذاری شد؛ در انتظار اتصال شبکه", false, { busy: true }), { once: true });
-            streamIframe.addEventListener("error", () => { State.isStreaming = false; updateStatus("بارگذاری سرویس ناموفق بود", false, { error: true }); showToast("اتصال به VDO.Ninja برقرار نشد", "error"); }, { once: true });
+            State.isStreaming = false;
+            updateStatus("در حال اتصال به اتاق VDO.Ninja…", false, { busy: true });
+            try {
+                const sdk = await createVdoSdk(config, "publish");
+                const track = State.screenShare?.getVideoTracks?.()[0];
+                if (track && track.readyState === "live") await sdk.addTrack(track, State.screenShare);
+                updateStatus("اتاق آماده است؛ منتظر بیننده", false, { busy: true });
+                // Existing canvas content is deliberately retained across pause/resume.
+                State.sharedSnapshot = createSharedSnapshot();
+            } catch (error) {
+                console.error("VDO.Ninja publisher setup failed:", error);
+                await stopStream();
+                State.streamConfig = config;
+                document.body.classList.add("host-stream-mode");
+                updateShareControl(true);
+                State.isStreamPaused = true;
+                updateStatus("اتصال به اتاق ناموفق بود", false, { error: true });
+                showToast(error?.message || "اتصال به VDO.Ninja ناموفق بود", "error");
+            }
         }
-        function startViewer(config) {
-            State.isViewer = true; State.streamConfig = config;
+        async function startViewer(config) {
+            await stopStream();
+            State.isViewer = true; State.isStreamPaused = false; State.streamConfig = config;
             document.body.classList.remove("host-stream-mode");
             document.body.classList.add("viewer-mode");
             $("#startModal").classList.remove("modal-overlay--visible"); $("#shareBox").classList.remove("share-box--visible");
             updateStatus("در حال اتصال به اتاق میزبان…", false, { busy: true });
-            streamIframe = createVdoIframe("viewer", config);
-            attachVdoMessageHandler(streamIframe, "viewer");
-            streamIframe.addEventListener("load", () => {
-                updateStatus("سرویس بارگذاری شد؛ در انتظار میزبان", false, { busy: true });
-                setTimeout(() => { if (State.isViewer) sendP2P({ requestHistory: true }); }, 1400);
-            }, { once: true });
-            streamIframe.addEventListener("error", () => updateStatus("اتصال به میزبان ناموفق بود", false, { error: true }), { once: true });
+            try {
+                await createVdoSdk(config, "viewer");
+                updateStatus("متصل شدی؛ در انتظار تصویر و همگام‌سازی تخته", false, { busy: true });
+            } catch (error) {
+                console.error("VDO.Ninja viewer setup failed:", error);
+                await stopStream(); State.isViewer = true; State.streamConfig = config;
+                document.body.classList.add("viewer-mode");
+                updateStatus("اتصال به میزبان ناموفق بود", false, { error: true });
+                showToast("اتصال به اتاق برقرار نشد", "error");
+            }
         }
-        function pauseStream() {
+        async function pauseStream() {
             if (State.isViewer || State.streamConfig?.mode !== "stream" || State.isStreamPaused) return;
             const config = { ...State.streamConfig };
-            stopStream();
+            await stopStream();
             State.streamConfig = config;
             State.isStreamPaused = true;
             document.body.classList.add("host-stream-mode");
@@ -2172,24 +2291,27 @@
             updateStatus("اشتراک متوقف شد؛ برای ادامه، شروع مجدد را بزنید", false);
             showToast("اشتراک متوقف شد؛ محتوای تخته حفظ شده است");
         }
-        function resumeStream() {
+        async function resumeStream() {
             if (!State.isStreamPaused || State.streamConfig?.mode !== "stream") return;
             const config = { ...State.streamConfig };
-            State.isStreamPaused = false;
-            startStream(config);
+            await startStream(config);
             showToast("در حال شروع مجدد اشتراک تخته");
         }
-        function stopStream() {
-            if (streamMessageHandler) { window.removeEventListener("message", streamMessageHandler); streamMessageHandler = null; }
-            if (streamIframe) {
-                try { streamIframe.contentWindow?.postMessage({ disconnect: true }, VDO_ORIGIN); } catch (_) {}
-                streamIframe.remove(); streamIframe = null;
+        async function stopStream() {
+            const sdk = State.vdo;
+            State.vdo = null; State.vdoReady = false;
+            State.isStreaming = false; State.connectedPeers.clear();
+            if (sdk) {
+                try { await sdk.disconnect(); }
+                catch (error) { console.warn("VDO.Ninja disconnect cleanup failed:", error); }
             }
-            State.isStreaming = false; State.connectedPeers.clear(); State.streamConfig = null;
+            if (streamMessageHandler) { window.removeEventListener("message", streamMessageHandler); streamMessageHandler = null; }
+            if (streamIframe) { streamIframe.remove(); streamIframe = null; }
+            State.streamConfig = null;
             document.body.classList.remove("host-stream-mode");
         }
-        function exitViewer() {
-            stopStream(); State.isViewer = false; State.streamConfig = null;
+        async function exitViewer() {
+            await stopStream(); State.isViewer = false; State.streamConfig = null; State.isStreamPaused = false;
             document.body.classList.remove("viewer-mode");
             clearCanvas(); history.clear(); State.sharedHistory = []; State.sharedRedo = [];
             const url = new URL(window.location.href); url.search = ""; url.hash = "";
@@ -2479,6 +2601,22 @@
                 if (State.isStreamPaused) resumeStream();
                 else pauseStream();
             });
+            $("#toolbarHoverToggleBtn").addEventListener("click", () => {
+                const enabled = $("#mainToolbar").classList.toggle("toolbar--hover-mode");
+                $("#toolbarHoverToggleBtn").setAttribute("aria-pressed", String(enabled));
+                $("#toolbarHoverToggleBtn").setAttribute("aria-label", enabled ? "غیرفعال‌سازی نمایش با هاور" : "فعال‌سازی نمایش با هاور");
+                try { localStorage.setItem(CONFIG.TOOLBAR_MODE_KEY, JSON.stringify({ hover: enabled })); } catch (_) {}
+            });
+            $("#toolbarOrientationBtn").addEventListener("click", () => {
+                const vertical = $("#mainToolbar").classList.toggle("toolbar--vertical");
+                $("#toolbarOrientationBtn").setAttribute("aria-pressed", String(vertical));
+                $("#toolbarOrientationBtn").setAttribute("aria-label", vertical ? "تبدیل نوار ابزار به حالت افقی" : "تبدیل نوار ابزار به حالت عمودی");
+                try {
+                    const saved = JSON.parse(localStorage.getItem(CONFIG.TOOLBAR_MODE_KEY) || "{}");
+                    saved.vertical = vertical;
+                    localStorage.setItem(CONFIG.TOOLBAR_MODE_KEY, JSON.stringify(saved));
+                } catch (_) {}
+            });
             $('#closeShareBox').addEventListener('click', () => $('#shareBox').classList.remove('share-box--visible'));
             
             // Modal
@@ -2488,10 +2626,17 @@
             
             $("#startBtn").addEventListener("click", handleStart);
             $("#viewerExitBtn").addEventListener("click", exitViewer);
-            $("#newRoomBtn").addEventListener("click", () => {
-                stopStream(); State.isViewer = false; State.streamConfig = null; State.isStreamPaused = false;
+            $("#newRoomBtn").addEventListener("click", async () => {
+                await stopStream();
+                State.isViewer = false; State.streamConfig = null; State.isStreamPaused = false;
                 updateShareControl(false);
                 State.sharedHistory = []; State.sharedRedo = []; State.sharedSnapshot = null;
+                if (State.screenShare) {
+                    State.screenShare.getTracks().forEach(track => track.stop());
+                    State.screenShare = null; State.screenImage = null;
+                    $("#screenShareVideo").pause(); $("#screenShareVideo").srcObject = null; $("#screenShareVideo").style.display = "none";
+                    $("#screenShareBtn").classList.remove("tool-btn--active");
+                }
                 document.body.classList.remove("viewer-mode");
                 $("#shareBox").classList.remove("share-box--visible");
                 $("#streamId").value = ""; $("#streamPassword").value = "";
@@ -2511,7 +2656,10 @@
             if(window.ResizeObserver){const videoObserver=new ResizeObserver(()=>{const video=$('#screenShareVideo');if(video.style.display!=='none'){video.style.width=canvas.style.width;video.style.height=canvas.style.height;}});videoObserver.observe(canvasWrapper);}
             
             // Cleanup
-            window.addEventListener('pagehide', () => { stopStream(); if(State.screenShare)State.screenShare.getTracks().forEach(track=>track.stop()); });
+            window.addEventListener("pagehide", () => {
+                stopStream();
+                if (State.screenShare) State.screenShare.getTracks().forEach(track => track.stop());
+            });
         }
 
         /* =============================================
@@ -2581,6 +2729,21 @@
             
             bindEvents();
             
+            // Restore toolbar presentation preferences.
+            try {
+                const savedMode = JSON.parse(localStorage.getItem(CONFIG.TOOLBAR_MODE_KEY) || "{}");
+                if (savedMode.hover) {
+                    $("#mainToolbar").classList.add("toolbar--hover-mode");
+                    $("#toolbarHoverToggleBtn").setAttribute("aria-pressed", "true");
+                    $("#toolbarHoverToggleBtn").setAttribute("aria-label", "غیرفعال‌سازی نمایش با هاور");
+                }
+                if (savedMode.vertical) {
+                    $("#mainToolbar").classList.add("toolbar--vertical");
+                    $("#toolbarOrientationBtn").setAttribute("aria-pressed", "true");
+                    $("#toolbarOrientationBtn").setAttribute("aria-label", "تبدیل نوار ابزار به حالت افقی");
+                }
+            } catch (_) {}
+
             // Check URL params
             const params = new URLSearchParams(window.location.search);
             const room = params.get("room") || params.get("r");
