@@ -880,7 +880,7 @@
                 bottom: calc(8px + env(safe-area-inset-bottom)) !important;
                 left: 50% !important;
                 transform: translateX(-50%) !important;
-                width: max-content !important;
+                width: calc(100vw - 16px) !important;
                 max-width: calc(100vw - 16px) !important;
                 min-width: 0 !important;
                 max-height: 56px;
@@ -909,7 +909,7 @@
                 bottom: calc(72px + env(safe-area-inset-bottom)) !important;
                 left: 50% !important;
                 transform: translateX(-50%) !important;
-                width: max-content;
+                width: calc(100vw - 16px);
                 max-width: calc(100vw - 16px);
                 max-height: 54px;
                 box-sizing: border-box;
@@ -992,7 +992,7 @@
             </div>
 
             <!-- Main Toolbar - Draggable -->
-            <div class="toolbar" id="mainToolbar">
+            <div class="toolbar" id="mainToolbar" role="toolbar" aria-label="ابزارهای اصلی تخته">
                 <!-- دستگیره درگ -->
                 <button class="toolbar__drag-handle" id="toolbarDragHandle" type="button" aria-label="جابجایی نوار ابزار اصلی" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="برای جابجایی با کلیدهای جهت‌نما یا لمس استفاده کنید">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1068,7 +1068,7 @@
 
                 <div class="color-picker">
                     <button class="color-picker__btn" id="colorBtn" type="button" aria-label="انتخاب رنگ" style="background: #000000;"></button>
-                    <input type="color" class="color-picker__input" id="colorInput" value="#000000">
+                    <input type="color" class="color-picker__input" id="colorInput" value="#000000" aria-label="رنگ قلم">
                 </div>
 
                 <div class="size-control">
@@ -1098,7 +1098,7 @@
             </div>
 
             <!-- Side Tools - Draggable -->
-            <div class="side-tools" id="sideTools">
+            <div class="side-tools" id="sideTools" role="toolbar" aria-label="ابزارهای جانبی تخته">
                 <!-- دستگیره درگ -->
                 <button class="side-tools__drag-handle" id="sideToolsDragHandle" type="button" aria-label="جابجایی ابزارهای جانبی" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="برای جابجایی با کلیدهای جهت‌نما یا لمس استفاده کنید">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
