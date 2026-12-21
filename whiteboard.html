@@ -1639,6 +1639,23 @@
                 this.notifyUpdate();
             }
 
+            rescale(width, height) {
+                const scaleState = imageData => {
+                    if (!imageData || (imageData.width === width && imageData.height === height)) return imageData;
+                    const source = document.createElement("canvas");
+                    source.width = imageData.width; source.height = imageData.height;
+                    source.getContext("2d").putImageData(imageData, 0, 0);
+                    const target = document.createElement("canvas");
+                    target.width = width; target.height = height;
+                    const targetContext = target.getContext("2d");
+                    targetContext.drawImage(source, 0, 0, width, height);
+                    return targetContext.getImageData(0, 0, width, height);
+                };
+                this.undoStack = this.undoStack.map(scaleState);
+                this.redoStack = this.redoStack.map(scaleState);
+                this.notifyUpdate();
+            }
+
             get undoCount() { return this.undoStack.length; }
             get redoCount() { return this.redoStack.length; }
             get canUndo() { return this.undoStack.length > 0; }
@@ -1744,7 +1761,7 @@
             previous.getContext("2d").drawImage(canvas, 0, 0);
             resizeCanvas();
             ctx.drawImage(previous, 0, 0, canvas.width, canvas.height);
-            if (history) history.saveState(true);
+            if (history) history.rescale(canvas.width, canvas.height);
         }
         function setScreenAspectRatio(ratio) {
             const next = Number(ratio);
