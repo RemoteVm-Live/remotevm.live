@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>RemoteVM Whiteboard - تخته سفید آنلاین</title>
     <meta name="theme-color" content="#0f172a">
     <meta http-equiv="Content-Security-Policy" content="frame-src https://vdo.ninja;">
@@ -37,7 +37,10 @@
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { height: 100%; overflow: hidden; }
+        html, body { height: 100%; min-height: 100%; overflow: hidden; }
+        body { overscroll-behavior: none; }
+        button, input, textarea { font: inherit; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
         
         body {
             font-family: var(--font-family);
@@ -51,6 +54,8 @@
             display: flex;
             flex-direction: column;
             height: 100vh;
+            height: 100dvh;
+            min-height: 0;
             overflow: hidden;
         }
 
@@ -799,6 +804,8 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            .header { padding-inline: 0.75rem; }
+            .canvas-area { min-height: 0; }
             .toolbar {
                 top: auto;
                 bottom: 0.75rem;
@@ -813,11 +820,29 @@
             .toolbar__position-indicator {
                 display: none;
             }
-            .side-tools { display: none; }
+            .side-tools { display: flex; position: fixed; z-index: 60; left: 0.75rem; top: auto; bottom: 5.25rem; transform: none; flex-direction: row; padding: 0.4rem; padding-top: 0.4rem; max-width: calc(100vw - 1.5rem); }
+            .side-tools__drag-handle { display: none; }
             .brand__text { display: none; }
             .undo-info { display: none; }
         }
 
+        @media (max-width: 420px) {
+            .toolbar { gap: 0.12rem; padding: 0.35rem; padding-right: 0.4rem; }
+            .tool-btn { width: 32px; height: 32px; }
+            .size-control { gap: 0.25rem; padding-inline: 0.25rem; }
+            .size-control__slider { width: 48px; }
+            .share-box { right: 0.5rem; left: 0.5rem; max-width: none; }
+            .share-box__input { min-width: 0; }
+        }
+        @media (orientation: landscape) and (max-height: 520px) {
+            .toolbar { top: 0.35rem; }
+            .side-tools { bottom: 0.35rem; }
+            .header { height: 42px; min-height: 42px; }
+        }
+        .viewer-mode .toolbar, .viewer-mode .side-tools, .viewer-mode .header-actions, .viewer-mode .undo-info { display: none !important; }
+        .viewer-mode #canvas { pointer-events: none; touch-action: auto; }
+        #canvas { touch-action: none; display: block; }
+        .tool-btn[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }
         .toolbar::-webkit-scrollbar { display: none; }
         .toolbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
@@ -830,7 +855,7 @@
                 <span class="brand__text">RemoteVM Whiteboard</span>
             </div>
             <div class="header-actions">
-                <button class="btn btn--primary btn--sm" id="shareBtn">
+                <button class="btn btn--primary btn--sm" type="button" id="shareBtn" aria-label="شروع یا نمایش اشتراک‌گذاری تخته">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
@@ -868,17 +893,17 @@
                     </svg>
                 </button>
 
-                <button class="tool-btn tool-btn--active" data-tool="brush" data-tooltip="قلم (B)">
+                <button class="tool-btn tool-btn--active" type="button" aria-label="قلم" aria-pressed="true" data-tool="brush" data-tooltip="قلم (B)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
                     </svg>
                 </button>
-                <button class="tool-btn" data-tool="highlighter" data-tooltip="هایلایتر (H)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="highlighter" data-tooltip="هایلایتر (H)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
                     </svg>
                 </button>
-                <button class="tool-btn" data-tool="eraser" data-tooltip="پاک‌کن (E)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="eraser" data-tooltip="پاک‌کن (E)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M20 20H7L3 16c-.4-.4-.4-1 0-1.4l9.6-9.6c.4-.4 1-.4 1.4 0l6.6 6.6c.4.4.4 1 0 1.4L14 20"/>
                     </svg>
@@ -886,22 +911,22 @@
 
                 <div class="toolbar__divider"></div>
 
-                <button class="tool-btn" data-tool="line" data-tooltip="خط (L)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="line" data-tooltip="خط (L)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="5" y1="19" x2="19" y2="5"/>
                     </svg>
                 </button>
-                <button class="tool-btn" data-tool="arrow" data-tooltip="فلش (A)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="arrow" data-tooltip="فلش (A)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
                     </svg>
                 </button>
-                <button class="tool-btn" data-tool="rectangle" data-tooltip="مستطیل (R)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="rectangle" data-tooltip="مستطیل (R)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="18" height="18" rx="2"/>
                     </svg>
                 </button>
-                <button class="tool-btn" data-tool="circle" data-tooltip="دایره (C)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="circle" data-tooltip="دایره (C)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/>
                     </svg>
@@ -909,12 +934,12 @@
 
                 <div class="toolbar__divider"></div>
 
-                <button class="tool-btn" data-tool="text" data-tooltip="متن (T)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="text" data-tooltip="متن (T)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
                     </svg>
                 </button>
-                <button class="tool-btn" data-tool="fill" data-tooltip="پر کردن (F)">
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="fill" data-tooltip="پر کردن (F)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M5 2l5 5"/>
                     </svg>
@@ -923,7 +948,7 @@
                 <div class="toolbar__divider"></div>
 
                 <div class="color-picker">
-                    <div class="color-picker__btn" id="colorBtn" style="background: #000000;"></div>
+                    <button class="color-picker__btn" id="colorBtn" type="button" aria-label="انتخاب رنگ" style="background: #000000;"></button>
                     <input type="color" class="color-picker__input" id="colorInput" value="#000000">
                 </div>
 
@@ -934,19 +959,19 @@
 
                 <div class="toolbar__divider"></div>
 
-                <button class="tool-btn" id="undoBtn" data-tooltip="برگرداندن (Ctrl+Z)" disabled>
+                <button class="tool-btn" type="button" aria-label="واگرد" id="undoBtn" data-tooltip="برگرداندن (Ctrl+Z)" disabled>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
                     </svg>
                     <span class="undo-badge" id="undoBadge">0</span>
                 </button>
-                <button class="tool-btn" id="redoBtn" data-tooltip="دوباره (Ctrl+Y)" disabled>
+                <button class="tool-btn" type="button" aria-label="ازنو" id="redoBtn" data-tooltip="دوباره (Ctrl+Y)" disabled>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
                     </svg>
                     <span class="undo-badge" id="redoBadge">0</span>
                 </button>
-                <button class="tool-btn" id="clearBtn" data-tooltip="پاک کردن همه">
+                <button class="tool-btn" type="button" aria-label="پاک کردن تخته" id="clearBtn" data-tooltip="پاک کردن همه">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                     </svg>
@@ -963,12 +988,12 @@
                     </svg>
                 </div>
                 
-                <button class="tool-btn" id="screenShareBtn" data-tooltip="اشتراک صفحه">
+                <button class="tool-btn" type="button" aria-label="اشتراک صفحه" id="screenShareBtn" data-tooltip="اشتراک صفحه">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
                     </svg>
                 </button>
-                <button class="tool-btn" id="downloadBtn" data-tooltip="دانلود تصویر">
+                <button class="tool-btn" type="button" aria-label="دانلود تصویر" id="downloadBtn" data-tooltip="دانلود تصویر">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                     </svg>
@@ -1478,7 +1503,11 @@
             shapeStart: null,
             textPos: { x: 0, y: 0 },
             screenShare: null,
-            screenImage: null
+            screenImage: null,
+            isViewer: false,
+            currentPath: [],
+            sharedHistory: [],
+            sharedRedo: []
         };
 
         /* =============================================
@@ -1495,6 +1524,10 @@
         let history;
         let mainToolbarDrag;
         let sideToolsDrag;
+        let streamIframe = null;
+        let streamMessageHandler = null;
+        const VDO_ORIGIN = "https://vdo.ninja";
+        const MAX_SHARED_HISTORY = 500;
 
         /* =============================================
            Canvas Setup
@@ -1571,6 +1604,7 @@
         }
 
         function startDraw(e) {
+            if (State.isViewer) return;
             const p = getPoint(e);
             
             if (State.tool === 'text') {
@@ -1594,6 +1628,7 @@
                 history.saveState(true);
                 floodFill(Math.floor(p.x), Math.floor(p.y), State.color);
                 history.saveState(true);
+                publishOperation({ kind: "fill", x: p.x / canvas.width, y: p.y / canvas.height, color: State.color });
                 return;
             }
             
@@ -1605,6 +1640,7 @@
             history.startDrawing();
             State.isDrawing = true;
             State.lastPoint = p;
+            State.currentPath = [normalizePoint(p)];
             draw(p, p);
         }
 
@@ -1614,10 +1650,12 @@
             
             if (['line', 'arrow', 'rectangle', 'circle'].includes(State.tool)) {
                 ctx.putImageData(State.savedState, 0, 0);
+                State.lastPoint = p;
                 drawShape(State.shapeStart, p);
             } else {
                 draw(State.lastPoint, p);
                 State.lastPoint = p;
+                State.currentPath.push(normalizePoint(p));
             }
         }
 
@@ -1625,28 +1663,18 @@
             if (!State.isDrawing) return;
             State.isDrawing = false;
             history.stopDrawing();
+            if (["line", "arrow", "rectangle", "circle"].includes(State.tool)) publishOperation({ kind:"shape", tool:State.tool, start:normalizePoint(State.shapeStart), end:normalizePoint(State.lastPoint || State.shapeStart), color:State.color, size:State.size });
+            else if (State.currentPath.length) publishOperation({ kind:"path", tool:State.tool, points:State.currentPath.slice(0,1200), color:State.color, size:State.size });
+            State.currentPath=[]; State.shapeStart=null;
         }
 
         function draw(from, to) {
-            ctx.beginPath();
-            ctx.moveTo(from.x, from.y);
-            ctx.lineTo(to.x, to.y);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = State.size;
-            
-            if (State.tool === 'eraser') {
-                ctx.strokeStyle = '#ffffff';
-            } else if (State.tool === 'highlighter') {
-                ctx.strokeStyle = State.color;
-                ctx.globalAlpha = 0.3;
-                ctx.lineWidth = State.size * 3;
-            } else {
-                ctx.strokeStyle = State.color;
-            }
-            
-            ctx.stroke();
-            ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.lineWidth = State.tool === 'highlighter' ? State.size * 3 : State.size;
+            if (State.tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)'; }
+            else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = State.color; if (State.tool === 'highlighter') ctx.globalAlpha = 0.3; }
+            ctx.stroke(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
         }
 
         function drawShape(start, end) {
@@ -1736,8 +1764,11 @@
                 ctx.font = `${fontSize}px Vazirmatn, Arial, sans-serif`;
                 ctx.fillStyle = State.color;
                 ctx.textBaseline = 'top';
-                ctx.fillText(textInput.value, State.textPos.x, State.textPos.y);
+                const textLines = textInput.value.split(/\r?\n/);
+                const lineHeight = Math.ceil(fontSize * 1.35);
+                textLines.forEach((line, index) => ctx.fillText(line, State.textPos.x, State.textPos.y + index * lineHeight));
                 history.saveState(true);
+                publishOperation({ kind:"text", x:State.textPos.x/canvas.width, y:State.textPos.y/canvas.height, text:textInput.value.slice(0,2000), color:State.color, size:State.size });
                 State.savedState = null;
             }
             textInput.value = '';
@@ -1753,7 +1784,9 @@
                 ctx.font = `${fontSize}px Vazirmatn, Arial, sans-serif`;
                 ctx.fillStyle = State.color;
                 ctx.textBaseline = 'top';
-                ctx.fillText(textInput.value, State.textPos.x, State.textPos.y);
+                const textLines = textInput.value.split(/\r?\n/);
+                const lineHeight = Math.ceil(fontSize * 1.35);
+                textLines.forEach((line, index) => ctx.fillText(line, State.textPos.x, State.textPos.y + index * lineHeight));
             }
         }
 
@@ -1797,81 +1830,62 @@
         }
 
         /* =============================================
-           Streaming - اصلاح شده برای vdo.ninja
+           VDO.Ninja P2P data-channel streaming
            ============================================= */
-        let directorPeer = null;
-        let sendChannel = null;
-        let frameInterval = null;
-        
-        function startStream(config) {
-            State.streamConfig = config;
-        
-            if (config.mode === 'offline') {
-                State.isStreaming = false;
-                updateStatus('آفلاین', false);
-                return;
-            }
-        
-            // ساخت لینک viewer
-            const baseUrl = window.location.origin + window.location.pathname;
-            const viewUrl = new URL(baseUrl);
-            if (config.push) viewUrl.searchParams.set('view', config.push);
-            if (config.room) viewUrl.searchParams.set('room', config.room);
-            if (config.password) viewUrl.searchParams.set('password', config.password);
-        
-            $('#viewLinkInput').value = viewUrl.toString();
-            $('#shareBox').classList.add('share-box--visible');
-        
-            // اتصال به عنوان Director به vdo.ninja
-            const directorUrl = new URL('https://vdo.ninja/alpha/director');
-            directorUrl.searchParams.set('push', config.push || generateId(8));
-            if (config.room) directorUrl.searchParams.set('room', config.room);
-            if (config.password) directorUrl.searchParams.set('password', config.password);
-            directorUrl.searchParams.set('autostart', '');
-            directorUrl.searchParams.set('noanal', '');
-        
-            const directorIframe = document.createElement('iframe');
-            directorIframe.style.display = 'none';
-            directorIframe.src = directorUrl.toString();
-            document.body.appendChild(directorIframe);
-        
-            // اتصال WebRTC واقعی به عنوان director
-            window.addEventListener('message', async (e) => {
-                if (e.origin !== 'https://vdo.ninja') return;
-                if (e.data === 'director-ready') {
-                    startCanvasStreaming();
-                    updateStatus('در حال استریم', true);
-                    State.isStreaming = true;
-                    localStorage.setItem('wb_push', config.push || '');
-                    localStorage.setItem('wb_room', config.room || '');
-                }
-            });
-        
-            // ارسال فریم‌های canvas به vdo.ninja
-            function startCanvasStreaming() {
-                const stream = canvas.captureStream(25); // 25fps کافیه
-                const videoTrack = stream.getVideoTracks()[0];
-                videoTrack.contentHint = 'detail';
-        
-                // ارسال از طریق postMessage به iframe اصلی vdo.ninja
-                frameInterval = setInterval(() => {
-                    if (directorIframe.contentWindow) {
-                        directorIframe.contentWindow.postMessage({
-                            type: 'addvideostream',
-                            stream: stream
-                        }, 'https://vdo.ninja', [videoTrack]);
-                        clearInterval(frameInterval); // فقط یک بار
-                    }
-                }, 500);
-            }
+        function createVdoIframe(mode, config) {
+            const url=new URL(VDO_ORIGIN+"/");if(mode==="publish")url.searchParams.set("push",config.push);else url.searchParams.set("view",config.view);
+            if(config.room)url.searchParams.set("room",config.room);if(config.password)url.searchParams.set("password",config.password);
+            url.searchParams.set("dataonly","");url.searchParams.set("cleanoutput","");
+            const iframe=document.createElement("iframe");iframe.title="VDO.Ninja Whiteboard data connection";iframe.allow="autoplay; fullscreen";iframe.referrerPolicy="no-referrer";iframe.setAttribute("aria-hidden","true");
+            Object.assign(iframe.style,{position:"fixed",width:"1px",height:"1px",opacity:"0",pointerEvents:"none",left:"-10px",bottom:"0",border:"0"});
+            iframe.src=url.toString();document.body.appendChild(iframe);return iframe;
         }
-        /* =============================================
+        function normalizePoint(p){return{x:Math.max(0,Math.min(1,p.x/canvas.width)),y:Math.max(0,Math.min(1,p.y/canvas.height))};}
+        function publishOperation(operation){
+            if(!State.isStreaming||State.isViewer)return;State.sharedHistory.push(operation);if(State.sharedHistory.length>MAX_SHARED_HISTORY)State.sharedHistory.shift();State.sharedRedo.length=0;
+            if(!streamIframe?.contentWindow)return;
+            try{streamIframe.contentWindow.postMessage({sendData:{overlayNinja:{drawingData:operation}}},VDO_ORIGIN);}catch(error){console.warn("Whiteboard data send failed:",error);updateStatus("خطا در ارسال تغییرات",false);}
+        }
+        function sendSharedHistory(uuid){if(!streamIframe?.contentWindow)return;const message={sendData:{overlayNinja:{drawingHistory:State.sharedHistory}}};if(uuid)message.UUID=uuid;streamIframe.contentWindow.postMessage(message,VDO_ORIGIN);}
+        function drawRemoteOperation(op){
+            if(!op||typeof op!=="object")return;const px=p=>({x:p.x*canvas.width,y:p.y*canvas.height});history.saveState(true);
+            if(op.kind==="path"&&Array.isArray(op.points)&&op.points.length){const old=[State.tool,State.color,State.size];State.tool=["eraser","highlighter"].includes(op.tool)?op.tool:"brush";State.color=op.color||"#000000";State.size=Number(op.size)||5;const points=op.points.map(px);if(points.length===1)draw(points[0],points[0]);for(let i=1;i<points.length;i++)draw(points[i-1],points[i]);[State.tool,State.color,State.size]=old;}
+            else if(op.kind==="shape"&&op.start&&op.end){const old=[State.tool,State.color,State.size];if(["line","arrow","rectangle","circle"].includes(op.tool)){State.tool=op.tool;State.color=op.color||"#000000";State.size=Number(op.size)||5;drawShape(px(op.start),px(op.end));}[State.tool,State.color,State.size]=old;}
+            else if(op.kind==="fill")floodFill(Math.floor(op.x*canvas.width),Math.floor(op.y*canvas.height),op.color||"#000000");
+            else if(op.kind==="text"&&typeof op.text==="string"){const oldColor=ctx.fillStyle,oldFont=ctx.font;const fs=Math.max(10,Math.floor((Number(op.size)||5)*2*canvas.width/canvas.getBoundingClientRect().width));ctx.fillStyle=op.color||"#000000";ctx.font=fs+"px Vazirmatn, Arial, sans-serif";ctx.textBaseline="top";op.text.split(/\r?\n/).forEach((line,i)=>ctx.fillText(line,op.x*canvas.width,op.y*canvas.height+i*Math.ceil(fs*1.35)));ctx.fillStyle=oldColor;ctx.font=oldFont;}
+            else if(op.kind==="clear")clearCanvas();history.saveState(true);
+        }
+        function receiveSharedData(data){
+            if(!data||typeof data!=="object")return;
+            if(Array.isArray(data.drawingHistory)){clearCanvas();history.clear();State.sharedHistory=data.drawingHistory.slice(-MAX_SHARED_HISTORY);State.sharedHistory.forEach(drawRemoteOperation);return;}
+            const op=data.drawingData;if(!op)return;if(op==="undo"){history.undo();State.sharedHistory.pop();return;}if(op==="redo"){history.redo();return;}if(op==="clear"){clearCanvas();history.saveState(true);State.sharedHistory=[];return;}
+            if(typeof op!=="object")return;drawRemoteOperation(op);State.sharedHistory.push(op);if(State.sharedHistory.length>MAX_SHARED_HISTORY)State.sharedHistory.shift();
+        }
+        function attachVdoMessageHandler(iframe,mode){
+            if(streamMessageHandler)window.removeEventListener("message",streamMessageHandler);
+            streamMessageHandler=event=>{if(event.origin!==VDO_ORIGIN||event.source!==iframe.contentWindow||!event.data||typeof event.data!=="object")return;
+                if(mode==="publish"&&event.data.action==="push-connection"&&event.data.value===true){State.isStreaming=true;updateStatus("متصل؛ در حال اشتراک تخته",true);if(event.data.UUID)sendSharedHistory(event.data.UUID);}
+                if(mode==="viewer"&&event.data.dataReceived?.overlayNinja){receiveSharedData(event.data.dataReceived.overlayNinja);updateStatus("تخته به‌روز است",true);}
+            };window.addEventListener("message",streamMessageHandler);
+        }
+        function startStream(config){
+            if(config.mode==="offline"){stopStream();State.isStreaming=false;updateStatus("آفلاین",false);return;}if(!config.push){showToast("شناسه اشتراک معتبر نیست","error");return;}
+            stopStream();State.streamConfig=config;State.sharedHistory=[];State.sharedRedo=[];const link=new URL(window.location.href);link.search="";link.hash="";link.searchParams.set("view",config.push);if(config.room)link.searchParams.set("room",config.room);if(config.password)link.searchParams.set("password",config.password);
+            $("#viewLinkInput").value=link.toString();$("#shareBox").classList.add("share-box--visible");State.isStreaming=false;updateStatus("در حال اتصال به VDO.Ninja…",false);
+            streamIframe=createVdoIframe("publish",config);attachVdoMessageHandler(streamIframe,"publish");streamIframe.addEventListener("load",()=>{State.isStreaming=true;updateStatus("آماده؛ منتظر اتصال بیننده",true);},{once:true});streamIframe.addEventListener("error",()=>{State.isStreaming=false;updateStatus("اتصال به سرویس ناموفق بود",false);showToast("اتصال به VDO.Ninja برقرار نشد","error");},{once:true});
+        }
+        function startViewer(config){
+            State.isViewer=true;State.streamConfig=config;document.body.classList.add("viewer-mode");$("#startModal").classList.remove("modal-overlay--visible");$("#shareBox").classList.remove("share-box--visible");updateStatus("در حال اتصال به میزبان",false);
+            streamIframe=createVdoIframe("viewer",config);attachVdoMessageHandler(streamIframe,"viewer");streamIframe.addEventListener("error",()=>updateStatus("اتصال به میزبان ناموفق بود",false),{once:true});
+        }
+        function stopStream(){if(streamMessageHandler){window.removeEventListener("message",streamMessageHandler);streamMessageHandler=null;}if(streamIframe){try{streamIframe.contentWindow?.postMessage({disconnect:true},VDO_ORIGIN);}catch(_){}streamIframe.remove();streamIframe=null;}State.isStreaming=false;}
+
         /* =============================================
            Tools & UI
            ============================================= */
         function setTool(tool) {
             State.tool = tool;
-            $$('.tool-btn[data-tool]').forEach(b => b.classList.toggle('tool-btn--active', b.dataset.tool === tool));
+            $$('.tool-btn[data-tool]').forEach(b => { const active=b.dataset.tool===tool; b.classList.toggle('tool-btn--active',active); b.setAttribute('aria-pressed',String(active)); });
             canvasWrapper.dataset.tool = tool;
             if (tool !== 'text') commitText();
         }
@@ -1914,10 +1928,7 @@
             $$('.mode-content').forEach(c => c.classList.toggle('mode-content--active', c.id === `${mode}Mode`));
         }
 
-        function generateId(len = 8) {
-            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-            return Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-        }
+        function generateId(len=12){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';const bytes=new Uint8Array(len);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<len;i++)bytes[i]=Math.floor(Math.random()*256);return Array.from(bytes,b=>chars[b%chars.length]).join('');}
 
         function handleStart() {
             const mode = $('.mode-tab--active').dataset.mode;
@@ -2059,6 +2070,8 @@
                     history.saveState(true);
                     clearCanvas();
                     history.saveState(true);
+                    State.sharedHistory=[]; State.sharedRedo=[];
+                    publishOperation({kind:'clear'});
                     showToast('تخته پاک شد');
                 }
             }
@@ -2069,15 +2082,10 @@
            ============================================= */
         function bindEvents() {
             // Canvas events
-            canvas.addEventListener('mousedown', startDraw);
-            canvas.addEventListener('mousemove', continueDraw);
-            canvas.addEventListener('mouseup', stopDraw);
-            canvas.addEventListener('mouseleave', stopDraw);
-            
-            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e); }, { passive: false });
-            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); continueDraw(e); }, { passive: false });
-            canvas.addEventListener('touchend', stopDraw);
-            canvas.addEventListener('touchcancel', stopDraw);
+            canvas.addEventListener('pointerdown',e=>{if(State.isViewer||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}startDraw(e);});
+            canvas.addEventListener('pointermove',e=>{if(!State.isDrawing||State.isViewer)return;e.preventDefault();continueDraw(e);});
+            const finishPointer=e=>{if(State.isDrawing)stopDraw(e);try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}catch(_){}};
+            canvas.addEventListener('pointerup',finishPointer);canvas.addEventListener('pointercancel',finishPointer);canvas.addEventListener('lostpointercapture',()=>{if(State.isDrawing)stopDraw();});
             
             canvas.addEventListener('contextmenu', (e) => e.preventDefault());
             
@@ -2107,15 +2115,11 @@
             
             // Undo/Redo/Clear buttons
             $('#undoBtn').addEventListener('click', () => {
-                if (history.undo()) {
-                    showShortcutHint('Ctrl+Z', 'برگرداندن');
-                }
+                if (history.undo()) { if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'undo'}}},VDO_ORIGIN);} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
             });
             
             $('#redoBtn').addEventListener('click', () => {
-                if (history.redo()) {
-                    showShortcutHint('Ctrl+Y', 'دوباره');
-                }
+                if (history.redo()) { if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'redo'}}},VDO_ORIGIN);}} showShortcutHint('Ctrl+Y', 'دوباره'); }
             });
             
             $('#clearBtn').addEventListener('click', () => {
@@ -2123,6 +2127,8 @@
                     history.saveState(true);
                     clearCanvas();
                     history.saveState(true);
+                    State.sharedHistory=[]; State.sharedRedo=[];
+                    publishOperation({kind:'clear'});
                     showToast('تخته پاک شد');
                 }
             });
@@ -2157,17 +2163,11 @@
             document.addEventListener('keydown', handleKeyboard);
             
             // Resize
-            window.addEventListener('resize', () => {
-                clearTimeout(window.resizeTimer);
-                window.resizeTimer = setTimeout(resizeCanvas, 100);
-            });
+            const handleResize=()=>{clearTimeout(window.resizeTimer);window.resizeTimer=setTimeout(()=>{const previous=document.createElement('canvas');previous.width=canvas.width;previous.height=canvas.height;previous.getContext('2d').drawImage(canvas,0,0);resizeCanvas();ctx.drawImage(previous,0,0,canvas.width,canvas.height);},120);};
+            window.addEventListener('resize',handleResize);if(window.visualViewport)window.visualViewport.addEventListener('resize',handleResize);
             
             // Cleanup
-            window.addEventListener('unload', () => {
-                if (frameInterval) clearInterval(frameInterval);
-                if (streamIframe) streamIframe.remove();
-                if (State.screenShare) State.screenShare.getTracks().forEach(t => t.stop());
-            });
+            window.addEventListener('pagehide', () => { stopStream(); if(State.screenShare)State.screenShare.getTracks().forEach(track=>track.stop()); });
         }
 
         /* =============================================
@@ -2238,16 +2238,8 @@
             bindEvents();
             
             // Check URL params
-            const params = new URLSearchParams(window.location.search);
-            const room = params.get('room') || params.get('r');
-            const push = params.get('push') || params.get('id');
-            const password = params.get('password') || params.get('p');
-            
-            if (room || push) {
-                startStream({ mode: 'stream', push: push || generateId(), room, password });
-            } else {
-                showModal();
-            }
+            const params=new URLSearchParams(window.location.search);const room=params.get('room')||params.get('r');const push=params.get('push')||params.get('id');const view=params.get('view');const password=params.get('password')||params.get('p');
+            if(view)startViewer({view,room,password});else if(room||push)startStream({mode:'stream',push:push||generateId(),room,password});else showModal();
             
             console.log('✅ نوار ابزار قابل جابجایی فعال شد - از دستگیره سمت راست استفاده کنید');
         }
