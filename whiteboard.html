@@ -871,6 +871,7 @@
             <div class="share-box" id="shareBox">
                 <input type="text" class="share-box__input" id="viewLinkInput" readonly>
                 <button class="btn btn--secondary btn--sm" id="copyLinkBtn">کپی</button>
+                <button class="btn btn--ghost btn--sm" id="stopShareBtn" type="button">توقف اشتراک</button>
                 <button class="btn btn--ghost btn--icon btn--sm" id="closeShareBox">✕</button>
             </div>
 
@@ -2139,6 +2140,7 @@
             });
             
             $('#copyLinkBtn').addEventListener('click', copyLink);
+            $('#stopShareBtn').addEventListener('click', () => { stopStream(); State.sharedHistory=[]; State.sharedRedo=[]; $('#shareBox').classList.remove('share-box--visible'); updateStatus('اشتراک متوقف شد', false); showToast('اشتراک تخته متوقف شد'); });
             $('#closeShareBox').addEventListener('click', () => $('#shareBox').classList.remove('share-box--visible'));
             
             // Modal
