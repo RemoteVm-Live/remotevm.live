@@ -1708,9 +1708,6 @@
         let history;
         let mainToolbarDrag;
         let sideToolsDrag;
-        let streamIframe = null;
-        let streamMessageHandler = null;
-        let vdoConnectionPromise = null;
         const MAX_SHARED_HISTORY = 500;
 
         /* =============================================
@@ -2001,7 +1998,7 @@
                 showToast("اشتراک صفحه متوقف شد");
                 return;
             }
-            if (!State.vdo || State.isViewer || State.streamConfig?.mode !== "stream") {
+            if (!State.vdo || !State.vdoReady || State.isViewer || State.streamConfig?.mode !== "stream") {
                 showToast("ابتدا تماس وایت‌برد را شروع کنید", "error"); return;
             }
             if (!navigator.mediaDevices?.getDisplayMedia) {
@@ -2037,26 +2034,8 @@
         }
 
         /* =============================================
-           VDO.Ninja P2P data-channel streaming
+           VDO.Ninja SDK P2P media + data channel
            ============================================= */
-        function createVdoIframe(mode, config) {
-            const url = new URL(VDO_ORIGIN + "/");
-            if (mode === "publish") url.searchParams.set("push", config.push);
-            else url.searchParams.set("view", config.view);
-            if (config.room) url.searchParams.set("room", config.room);
-            if (config.password) url.searchParams.set("password", config.password);
-            url.searchParams.set("dataonly", "");
-            url.searchParams.set("cleanoutput", "");
-            const iframe = document.createElement("iframe");
-            iframe.title = "VDO.Ninja Whiteboard data connection";
-            iframe.allow = "autoplay; fullscreen; display-capture;";
-            iframe.referrerPolicy = "no-referrer";
-            iframe.setAttribute("aria-hidden", "true");
-            Object.assign(iframe.style, { position: "fixed", width: "1px", height: "1px", opacity: "0", pointerEvents: "none", left: "-10px", bottom: "0", border: "0" });
-            iframe.src = url.toString();
-            document.body.appendChild(iframe);
-            return iframe;
-        }
         function normalizePoint(p) { return { x: Math.max(0, Math.min(1, p.x / canvas.width)), y: Math.max(0, Math.min(1, p.y / canvas.height)) }; }
         function sendP2P(payload, uuid) {
             if (!State.vdo) return false;
@@ -2080,7 +2059,7 @@
                 // Keep the drawing layer transparent so the remote screen remains visible underneath.
                 snapshotContext.clearRect(0, 0, snapshot.width, snapshot.height);
                 snapshotContext.drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
-                return snapshot.toDataURL("image/png");
+                return snapshot.toDataURL("image/webp", 0.72);
             } catch (error) { console.warn("Could not capture initial whiteboard state:", error); return null; }
         }
         function sendSharedHistory(uuid) {
@@ -2185,6 +2164,10 @@
                 if (mode === "publish") sendSharedHistory(uuid);
                 else sendP2P({ requestHistory: true }, uuid);
             });
+            sdk.addEventListener("dataChannelClose", event => {
+                if (event.detail?.uuid) State.connectedPeers.delete(event.detail.uuid);
+                State.isStreaming = State.connectedPeers.size > 0;
+            });
             sdk.addEventListener("dataReceived", event => {
                 const payload = event.detail?.data?.overlayNinja;
                 if (payload) receiveSharedData(payload, event.detail?.uuid);
@@ -2214,6 +2197,7 @@
             if (config.room) await sdk.joinRoom({ room: config.room, password: config.password || undefined });
             if (mode === "publish") await sdk.announce({ streamID: config.push, room: config.room || undefined, password: config.password || undefined });
             else await sdk.view(config.view, { audio: false, video: true });
+            State.vdoReady = true;
             return sdk;
         }
         function updateShareControl(paused) {
@@ -2632,6 +2616,11 @@
                     saved.hover = enabled;
                     localStorage.setItem(CONFIG.TOOLBAR_MODE_KEY, JSON.stringify(saved));
                 } catch (_) {}
+            });
+            document.addEventListener("pointerdown", event => {
+                const toolbar = $("#mainToolbar");
+                if (!toolbar.classList.contains("toolbar--hover-mode") || toolbar.contains(event.target)) return;
+                if (toolbar.contains(document.activeElement)) document.activeElement.blur();
             });
             $("#toolbarOrientationBtn").addEventListener("click", () => {
                 const vertical = $("#mainToolbar").classList.toggle("toolbar--vertical");
