@@ -500,10 +500,12 @@
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-lg);
             z-index: 50;
-            max-width: 350px;
+            max-width: min(420px, calc(100vw - 1.5rem));
+            flex-wrap: wrap;
         }
 
         .share-box--visible { display: flex; }
+        .share-box__input { flex: 1 1 100%; min-width: 0; }
 
         .share-box__input {
             flex: 1;
@@ -1965,6 +1967,7 @@
                         updateStatus("اتصال برقرار شد؛ منتظر بیننده", true, { transient: true });
                     }
                     if (message.action === "guest-connected" && message.streamID) {
+                        State.isStreaming = true;
                         State.connectedPeers.add(message.streamID);
                         updateStatus("بیننده متصل شد (" + State.connectedPeers.size + ")", true, { transient: true });
                         sendSharedHistory(message.streamID);
