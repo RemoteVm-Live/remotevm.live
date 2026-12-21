@@ -1885,16 +1885,17 @@
         }
         function createSharedSnapshot() {
             try {
-                const ratio = Math.min(1, 960 / canvas.width);
+                const ratio = Math.min(1, 720 / canvas.width);
                 const snapshot = document.createElement("canvas");
                 snapshot.width = Math.max(1, Math.round(canvas.width * ratio));
                 snapshot.height = Math.max(1, Math.round(canvas.height * ratio));
                 snapshot.getContext("2d").drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
-                return snapshot.toDataURL("image/jpeg", 0.58);
+                return snapshot.toDataURL("image/jpeg", 0.48);
             } catch (error) { console.warn("Could not capture initial whiteboard state:", error); return null; }
         }
         function sendSharedHistory(uuid) {
-            sendP2P({ drawingHistory: State.sharedHistory.slice(-MAX_SHARED_HISTORY), snapshot: State.sharedSnapshot }, uuid);
+            const snapshot = createSharedSnapshot();
+            sendP2P({ drawingHistory: [], snapshot }, uuid);
         }
         function drawRemoteOperation(op) {
             if (!op || typeof op !== "object") return;
@@ -2168,7 +2169,7 @@
             if (ctrl && key === 'z' && !shift) {
                 e.preventDefault();
                 if (history.undo()) {
-                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendP2P({ drawingData: "undo" });}
+                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendSharedHistory();}
                     showShortcutHint('Ctrl+Z', 'برگرداندن');
                 }
                 return;
@@ -2178,7 +2179,7 @@
             if (ctrl && (key === 'y' || (key === 'z' && shift))) {
                 e.preventDefault();
                 if (history.redo()) {
-                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendP2P({ drawingData: "redo" });}}
+                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendSharedHistory();}}
                     showShortcutHint(key === 'y' ? 'Ctrl+Y' : 'Ctrl+Shift+Z', 'دوباره');
                 }
                 return;
@@ -2283,11 +2284,11 @@
             
             // Undo/Redo/Clear buttons
             $('#undoBtn').addEventListener('click', () => {
-                if (history.undo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendP2P({ drawingData: "undo" });} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
+                if (history.undo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendSharedHistory();} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
             });
             
             $('#redoBtn').addEventListener('click', () => {
-                if (history.redo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendP2P({ drawingData: "redo" });}} showShortcutHint('Ctrl+Y', 'دوباره'); }
+                if (history.redo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendSharedHistory();}} showShortcutHint('Ctrl+Y', 'دوباره'); }
             });
             
             $('#clearBtn').addEventListener('click', () => {
