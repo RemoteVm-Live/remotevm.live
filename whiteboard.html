@@ -9,6 +9,14 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23fff' x='10' y='10' width='80' height='80' rx='8'/></svg>">
     
     <style>
+        @font-face {
+            font-family: "Vazirmatn";
+            src: url("lineawesome/fonts/vazirmatn/Vazirmatn[wght].woff2") format("woff2");
+            font-style: normal;
+            font-weight: 100 900;
+            font-display: swap;
+        }
+
         :root {
             --color-bg-primary: #0a0f1a;
             --color-bg-secondary: #111827;
@@ -964,13 +972,77 @@
         .tool-btn[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }
         .toolbar::-webkit-scrollbar { display: none; }
         .toolbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* P2 visual refinement */
+        .brand__logo {
+            background: var(--color-primary);
+            color: #fff;
+            box-shadow: 0 5px 14px rgba(59, 130, 246, 0.22);
+        }
+        .brand__logo svg { width: 19px; height: 19px; }
+        .brand__text { letter-spacing: -0.015em; }
+        .header-actions .btn--primary {
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+        .tool-btn:not(:disabled) { transition: background-color .15s ease, color .15s ease, transform .15s ease; }
+        .tool-btn:not(:disabled):active { transform: scale(.94); }
+        .tool-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(59, 130, 246, .18); }
+        .color-picker__btn {
+            position: relative;
+            box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .16), 0 0 0 1px rgba(15, 23, 42, .65);
+        }
+        .color-picker__btn:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 3px;
+        }
+        .size-control__value {
+            font-variant-numeric: tabular-nums;
+            min-width: 34px;
+            color: var(--color-text-primary);
+        }
+        .status-indicator, .undo-info {
+            border: 1px solid rgba(148, 163, 184, .16);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+        }
+        .status-indicator {
+            min-height: 34px;
+            padding-inline: .75rem;
+        }
+        .status-indicator__dot { animation: none; flex: 0 0 8px; }
+        .status-indicator__dot--busy { animation: pulse .8s ease-in-out infinite; }
+        .status-indicator--error { border-color: rgba(239, 68, 68, .55); }
+        .undo-info {
+            min-height: 34px;
+            padding-inline: .75rem;
+            gap: .75rem;
+        }
+        .undo-info__item { gap: .35rem; }
+        .undo-info__count { font-variant-numeric: tabular-nums; }
+        .modal__title svg { width: 21px; height: 21px; color: var(--color-primary); flex: 0 0 auto; }
+        .mode-tabs { border: 1px solid rgba(148, 163, 184, .1); }
+        .mode-tab--active { box-shadow: inset 0 0 0 1px rgba(59, 130, 246, .18); }
+        .toast {
+            border-color: rgba(148, 163, 184, .22);
+            backdrop-filter: blur(12px);
+        }
+        .toast--success { border-inline-start: 3px solid var(--color-success); }
+        .toast--error { border-inline-start: 3px solid var(--color-danger); }
+        @media (max-width: 768px) {
+            .status-indicator { max-width: calc(100vw - 1.5rem); }
+        }
     </style>
 </head>
 <body>
     <div class="app">
         <header class="header">
             <div class="brand">
-                <div class="brand__logo">🎨</div>
+                <div class="brand__logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3.5" width="18" height="14" rx="2"/>
+                        <path d="M8 21h8M12 17.5V21M7.5 8.5h9M7.5 12h5"/>
+                    </svg>
+                </div>
                 <span class="brand__text">RemoteVM Whiteboard</span>
             </div>
             <div class="header-actions">
@@ -1067,13 +1139,13 @@
                 <div class="toolbar__divider"></div>
 
                 <div class="color-picker">
-                    <button class="color-picker__btn" id="colorBtn" type="button" aria-label="انتخاب رنگ" style="background: #000000;"></button>
+                    <button class="color-picker__btn" id="colorBtn" type="button" aria-label="انتخاب رنگ قلم" title="رنگ قلم: #000000" style="background: #000000;"></button>
                     <input type="color" class="color-picker__input" id="colorInput" value="#000000" aria-label="رنگ قلم">
                 </div>
 
                 <div class="size-control">
                     <input type="range" class="size-control__slider" id="sizeSlider" min="1" max="50" value="5" aria-label="اندازه قلم" aria-valuetext="5 پیکسل">
-                    <span class="size-control__value" id="sizeValue">5</span>
+                    <output class="size-control__value" id="sizeValue" for="sizeSlider">5 px</output>
                 </div>
 
                 <div class="toolbar__divider"></div>
@@ -1141,18 +1213,18 @@
                 </div>
             </div>
 
-            <div class="status-indicator" id="statusIndicator">
+            <div class="status-indicator" id="statusIndicator" role="status" aria-live="polite" aria-atomic="true">
                 <div class="status-indicator__dot" id="statusDot"></div>
                 <span id="statusText">آماده</span>
             </div>
 
-            <div class="undo-info" id="undoInfo">
+            <div class="undo-info" id="undoInfo" role="group" aria-label="وضعیت واگرد و ازنو">
                 <div class="undo-info__item">
-                    <span>Undo:</span>
+                    <span>واگرد</span>
                     <span class="undo-info__count" id="undoCount">0</span>
                 </div>
                 <div class="undo-info__item">
-                    <span>Redo:</span>
+                    <span>ازنو</span>
                     <span class="undo-info__count" id="redoCount">0</span>
                 </div>
             </div>
@@ -1169,18 +1241,24 @@
     <div class="modal-overlay" id="startModal">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startModalTitle" tabindex="-1">
             <div class="modal__header">
-                <h2 class="modal__title" id="startModalTitle">🎨 شروع تخته whiteboard.</h2>
+                <h2 class="modal__title" id="startModalTitle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3.5" width="18" height="14" rx="2"/>
+                        <path d="M8 21h8M12 17.5V21M7.5 8.5h9M7.5 12h5"/>
+                    </svg>
+                    <span>راه‌اندازی تخته سفید</span>
+                </h2>
             </div>
             <div class="modal__body">
-                <div class="mode-tabs">
-                    <button class="mode-tab mode-tab--active" data-mode="stream">
+                <div class="mode-tabs" role="tablist" aria-label="روش راه‌اندازی تخته">
+                    <button class="mode-tab mode-tab--active" type="button" role="tab" aria-selected="true" data-mode="stream">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/>
                             <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/>
                         </svg>
                         استریم
                     </button>
-                    <button class="mode-tab" data-mode="offline">
+                    <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="offline">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
                         </svg>
@@ -2230,6 +2308,7 @@
         function setColor(color) {
             State.color = color;
             $('#colorBtn').style.background = color;
+            $('#colorBtn').title = `رنگ قلم: ${color.toUpperCase()}`;
             $('#colorInput').value = color;
         }
 
@@ -2237,7 +2316,7 @@
             State.size = parseInt(size);
             $('#sizeSlider').value = size;
             $('#sizeSlider').setAttribute('aria-valuetext', `${size} پیکسل`);
-            $('#sizeValue').textContent = size;
+            $('#sizeValue').textContent = `${size} px`;
         }
 
         function download() {
@@ -2271,8 +2350,12 @@
         }
 
         function setMode(mode) {
-            $$('.mode-tab').forEach(t => t.classList.toggle('mode-tab--active', t.dataset.mode === mode));
-            $$('.mode-content').forEach(c => c.classList.toggle('mode-content--active', c.id === `${mode}Mode`));
+            $('.mode-tab').forEach(t => {
+                const selected = t.dataset.mode === mode;
+                t.classList.toggle('mode-tab--active', selected);
+                t.setAttribute('aria-selected', String(selected));
+            });
+            $('.mode-content').forEach(c => c.classList.toggle('mode-content--active', c.id === `${mode}Mode`));
         }
 
         function generateId(len=12){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';const bytes=new Uint8Array(len);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<len;i++)bytes[i]=Math.floor(Math.random()*256);return Array.from(bytes,b=>chars[b%chars.length]).join('');}
@@ -2309,6 +2392,9 @@
         function showToast(msg, type = 'success') {
             const toast = document.createElement('div');
             toast.className = `toast toast--${type}`;
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            toast.setAttribute('aria-atomic', 'true');
             toast.textContent = msg;
             $('#toastContainer').appendChild(toast);
             
