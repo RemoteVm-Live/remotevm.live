@@ -2851,7 +2851,38 @@
             console.log('✅ نوار ابزار قابل جابجایی فعال شد - از دستگیره سمت راست استفاده کنید');
         }
 
-        document.addEventListener('DOMContentLoaded', init);
+        // The page may be loaded as a standalone document or injected after
+        // DOMContentLoaded (for example by an embed/preview shell). In both
+        // cases initialization must run exactly once or the startup dialog and
+        // all toolbar actions remain unavailable.
+        let whiteboardInitialized = false;
+        function initializeWhiteboard() {
+            if (whiteboardInitialized) return;
+            whiteboardInitialized = true;
+            try {
+                init();
+            } catch (error) {
+                console.error('Whiteboard initialization failed:', error);
+                const modal = $('#startModal');
+                if (modal) modal.classList.add('modal-overlay--visible');
+                const status = $('#statusText');
+                if (status) status.textContent = 'راه‌اندازی با خطا مواجه شد';
+                const toast = $('#toastContainer');
+                if (toast) {
+                    const message = document.createElement('div');
+                    message.className = 'toast toast--error';
+                    message.setAttribute('role', 'alert');
+                    message.textContent = 'راه‌اندازی تخته کامل نشد؛ صفحه را دوباره بارگذاری کنید.';
+                    toast.appendChild(message);
+                }
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeWhiteboard, { once: true });
+        } else {
+            initializeWhiteboard();
+        }
     </script>
 </body>
 </html>           
