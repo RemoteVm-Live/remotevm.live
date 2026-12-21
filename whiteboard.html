@@ -1257,7 +1257,6 @@
            ============================================= */
         const CONFIG = {
             SERVER_URL: 'https://live.remotevm.ir',
-            VDO_SDK_URL: 'https://cdn.jsdelivr.net/npm/@vdoninja/sdk@1.6.2/vdoninja-sdk.min.js',
             TOOLBAR_MODE_KEY: 'wb_toolbar_mode',
             MAX_UNDO: 100,
             ASPECT_RATIO: 16 / 9,
@@ -1491,10 +1490,7 @@
                 this.element.classList.remove('dragging');
                 
                 // A click/tap without a real drag must not rewrite the toolbar position.
-                const moved = this.dragActivated && (
-                    Math.abs(this.currentX - this.initialX) > 5 ||
-                    Math.abs(this.currentY - this.initialY) > 5
-                );
+                const moved = this.dragActivated;
                 
                 if (moved) {
                     this.hasMoved = true;
@@ -2106,8 +2102,8 @@
                 State.pendingSnapshotVersion = Math.max(State.pendingSnapshotVersion, version);
                 const applyHistory = image => {
                     if ((version && version < State.pendingSnapshotVersion) || (version && version < State.lastAppliedSyncVersion)) return;
-                    if (image) { clearCanvas(); ctx.drawImage(image, 0, 0, canvas.width, canvas.height); }
-                    else if (!data.snapshot) clearCanvas();
+                    clearCanvas();
+                    if (image) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
                     history.clear(); State.sharedRedo = [];
                     State.sharedHistory = data.drawingHistory.slice(-MAX_SHARED_HISTORY);
                     State.sharedHistory.forEach(drawRemoteOperation);
@@ -2183,9 +2179,13 @@
                 video.style.display = "block";
                 video.muted = true; video.playsInline = true;
                 video.play().catch(() => updateStatus("برای نمایش تصویر اشتراکی، پخش ویدئو را فعال کنید", false, { transient: true }));
-                event.detail.track.addEventListener("ended", () => {
-                    if (video.srcObject === stream) { video.pause(); video.srcObject = null; video.style.display = "none"; }
-                }, { once: true });
+                const removeRemoteVideo = () => {
+                    if (video.srcObject !== stream) return;
+                    const hasLiveVideo = stream.getVideoTracks().some(track => track.readyState === "live");
+                    if (!hasLiveVideo) { video.pause(); video.srcObject = null; video.style.display = "none"; }
+                };
+                event.detail.track.addEventListener("ended", removeRemoteVideo, { once: true });
+                stream.addEventListener("removetrack", removeRemoteVideo);
             });
         }
         async function createVdoSdk(config, mode) {
@@ -2237,6 +2237,10 @@
             $("#viewLinkInput").value = link.toString();
             $("#shareBox").classList.add("share-box--visible");
             State.isStreaming = false;
+            const stopButton = $("#stopShareBtn");
+            const newRoomButton = $("#newRoomBtn");
+            if (stopButton) stopButton.disabled = true;
+            if (newRoomButton) newRoomButton.disabled = true;
             updateStatus("در حال اتصال به اتاق VDO.Ninja…", false, { busy: true });
             try {
                 const sdk = await createVdoSdk(config, "publish");
@@ -2245,6 +2249,8 @@
                 updateStatus("اتاق آماده است؛ منتظر بیننده", false, { busy: true });
                 // Existing canvas content is deliberately retained across pause/resume.
                 State.sharedSnapshot = createSharedSnapshot();
+                if (stopButton) stopButton.disabled = false;
+                if (newRoomButton) newRoomButton.disabled = false;
             } catch (error) {
                 console.error("VDO.Ninja publisher setup failed:", error);
                 await stopStream();
@@ -2252,6 +2258,8 @@
                 document.body.classList.add("host-stream-mode");
                 updateShareControl(true);
                 State.isStreamPaused = true;
+                if (stopButton) stopButton.disabled = false;
+                if (newRoomButton) newRoomButton.disabled = false;
                 updateStatus("اتصال به اتاق ناموفق بود", false, { error: true });
                 showToast(error?.message || "اتصال به VDO.Ninja ناموفق بود", "error");
             }
@@ -2279,7 +2287,9 @@
             const config = { ...State.streamConfig };
             State.isStreamPaused = true;
             const control = $("#stopShareBtn");
+            const newRoomButton = $("#newRoomBtn");
             if (control) control.disabled = true;
+            if (newRoomButton) newRoomButton.disabled = true;
             await stopStream();
             State.streamConfig = config;
             document.body.classList.add("host-stream-mode");
@@ -2287,6 +2297,7 @@
             $("#shareBox").classList.remove("share-box--visible");
             updateStatus("اشتراک متوقف شد؛ برای ادامه، شروع مجدد را بزنید", false);
             if (control) control.disabled = false;
+            if (newRoomButton) newRoomButton.disabled = false;
             showToast("اشتراک متوقف شد؛ محتوای تخته حفظ شده است");
         }
         async function resumeStream() {
