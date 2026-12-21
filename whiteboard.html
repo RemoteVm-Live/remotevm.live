@@ -2108,7 +2108,20 @@
             };
             window.addEventListener("message", streamMessageHandler);
         }
+        function updateShareControl(paused) {
+            const button = $("#stopShareBtn");
+            if (!button) return;
+            const label = paused ? "شروع مجدد" : "توقف اشتراک";
+            button.setAttribute("aria-label", label);
+            button.setAttribute("data-tooltip", label);
+            button.title = label;
+            button.innerHTML = paused
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0 2 5"/><polyline points="20 4 20 11 13 11"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/></svg>';
+            button.classList.toggle("tool-btn--danger", !paused);
+        }
         function startStream(config) {
+            updateShareControl(false);
             if (config.mode === "offline") {
                 stopStream(); State.isStreaming = false; State.isViewer = false; State.streamConfig = { mode: "offline" }; document.body.classList.remove("viewer-mode");
                 $("#shareBox").classList.remove("share-box--visible");
@@ -2146,6 +2159,25 @@
                 setTimeout(() => { if (State.isViewer) sendP2P({ requestHistory: true }); }, 1400);
             }, { once: true });
             streamIframe.addEventListener("error", () => updateStatus("اتصال به میزبان ناموفق بود", false, { error: true }), { once: true });
+        }
+        function pauseStream() {
+            if (State.isViewer || State.streamConfig?.mode !== "stream" || State.isStreamPaused) return;
+            const config = { ...State.streamConfig };
+            stopStream();
+            State.streamConfig = config;
+            State.isStreamPaused = true;
+            document.body.classList.add("host-stream-mode");
+            updateShareControl(true);
+            $("#shareBox").classList.remove("share-box--visible");
+            updateStatus("اشتراک متوقف شد؛ برای ادامه، شروع مجدد را بزنید", false);
+            showToast("اشتراک متوقف شد؛ محتوای تخته حفظ شده است");
+        }
+        function resumeStream() {
+            if (!State.isStreamPaused || State.streamConfig?.mode !== "stream") return;
+            const config = { ...State.streamConfig };
+            State.isStreamPaused = false;
+            startStream(config);
+            showToast("در حال شروع مجدد اشتراک تخته");
         }
         function stopStream() {
             if (streamMessageHandler) { window.removeEventListener("message", streamMessageHandler); streamMessageHandler = null; }
@@ -2443,7 +2475,10 @@
             });
             
             $('#copyLinkBtn').addEventListener('click', copyLink);
-            $('#stopShareBtn').addEventListener('click', () => { stopStream(); State.sharedHistory=[]; State.sharedRedo=[]; $('#shareBox').classList.remove('share-box--visible'); updateStatus('اشتراک متوقف شد', false); showToast('اشتراک تخته متوقف شد'); });
+            $('#stopShareBtn').addEventListener('click', () => {
+                if (State.isStreamPaused) resumeStream();
+                else pauseStream();
+            });
             $('#closeShareBox').addEventListener('click', () => $('#shareBox').classList.remove('share-box--visible'));
             
             // Modal
@@ -2454,7 +2489,8 @@
             $("#startBtn").addEventListener("click", handleStart);
             $("#viewerExitBtn").addEventListener("click", exitViewer);
             $("#newRoomBtn").addEventListener("click", () => {
-                stopStream(); State.isViewer = false; State.streamConfig = null;
+                stopStream(); State.isViewer = false; State.streamConfig = null; State.isStreamPaused = false;
+                updateShareControl(false);
                 State.sharedHistory = []; State.sharedRedo = []; State.sharedSnapshot = null;
                 document.body.classList.remove("viewer-mode");
                 $("#shareBox").classList.remove("share-box--visible");
