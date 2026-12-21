@@ -1526,7 +1526,12 @@
             sharedSnapshot: null,
             connectedPeers: new Set(),
             statusTimer: null,
-            startPending: false
+            startPending: false,
+            syncVersion: 0,
+            lastAppliedSyncVersion: 0,
+            pendingSnapshotVersion: 0,
+            isApplyingSnapshot: false,
+            pendingRemoteOperations: []
         };
 
         /* =============================================
@@ -1900,7 +1905,8 @@
         }
         function sendSharedHistory(uuid) {
             const snapshot = createSharedSnapshot();
-            sendP2P({ drawingHistory: [], snapshot }, uuid);
+            const syncVersion = ++State.syncVersion;
+            sendP2P({ drawingHistory: [], snapshot, syncVersion }, uuid);
         }
         function drawRemoteOperation(op) {
             if (!op || typeof op !== "object") return;
@@ -1935,22 +1941,33 @@
             if (!data || typeof data !== "object") return;
             if (data.requestHistory) { sendSharedHistory(senderUUID); return; }
             if (Array.isArray(data.drawingHistory)) {
-                const applyHistory = () => {
-                    if (!data.snapshot) clearCanvas();
+                const version = Number(data.syncVersion) || 0;
+                if (version && version < State.lastAppliedSyncVersion) return;
+                State.isApplyingSnapshot = true;
+                State.pendingSnapshotVersion = Math.max(State.pendingSnapshotVersion, version);
+                const applyHistory = image => {
+                    if ((version && version < State.pendingSnapshotVersion) || (version && version < State.lastAppliedSyncVersion)) return;
+                    if (image) { clearCanvas(); ctx.drawImage(image, 0, 0, canvas.width, canvas.height); }
+                    else if (!data.snapshot) clearCanvas();
                     history.clear(); State.sharedRedo = [];
                     State.sharedHistory = data.drawingHistory.slice(-MAX_SHARED_HISTORY);
                     State.sharedHistory.forEach(drawRemoteOperation);
+                    if (version) State.lastAppliedSyncVersion = version;
+                    State.isApplyingSnapshot = false;
+                    const queued = State.pendingRemoteOperations.splice(0);
+                    queued.forEach(payload => receiveSharedData(payload));
                     updateStatus("تخته همگام‌سازی شد", true, { transient: true });
                 };
                 if (typeof data.snapshot === "string" && data.snapshot.startsWith("data:image/")) {
                     const image = new Image();
-                    image.onload = () => { clearCanvas(); ctx.drawImage(image, 0, 0, canvas.width, canvas.height); applyHistory(); };
-                    image.onerror = () => { clearCanvas(); applyHistory(); };
+                    image.onload = () => applyHistory(image);
+                    image.onerror = () => applyHistory(null);
                     image.src = data.snapshot;
-                } else applyHistory();
+                } else applyHistory(null);
                 return;
             }
             const op = data.drawingData;
+            if (op && State.isApplyingSnapshot) { State.pendingRemoteOperations.push({ drawingData: op }); return; }
             if (!op) return;
             if (op === "undo") { history.undo(); const removed = State.sharedHistory.pop(); if (removed) State.sharedRedo.push(removed); return; }
             if (op === "redo") { history.redo(); const restored = State.sharedRedo.pop(); if (restored) State.sharedHistory.push(restored); return; }
