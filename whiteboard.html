@@ -1772,6 +1772,11 @@
             if (State.screenAspectRatio === normalized) return;
             State.screenAspectRatio = normalized;
             resizeCanvasPreservingContent();
+            const video = $("#screenShareVideo");
+            if (video && video.style.display !== "none") {
+                video.style.width = canvas.style.width;
+                video.style.height = canvas.style.height;
+            }
         }
         function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
 
