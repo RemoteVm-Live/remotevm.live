@@ -935,7 +935,7 @@
                 overflow-y: auto !important; overflow-x: hidden !important;
                 flex-direction: column !important; flex-wrap: nowrap !important;
             }
-            .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) { width: 48px !important; max-width: 48px !important; }
+            .toolbar.toolbar--hover-mode.toolbar--hover-collapsed { width: 48px !important; max-width: 48px !important; }
         }
 
         @media (hover: hover) {
@@ -1019,7 +1019,7 @@
         }
         .toolbar__hover-toggle::after { bottom: auto; top: calc(100% + 8px); }
         .toolbar.toolbar--vertical .toolbar__hover-toggle { order: 0; }
-        .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) > .toolbar__hover-toggle {
+        .toolbar.toolbar--hover-mode.toolbar--hover-collapsed > .toolbar__hover-toggle {
             opacity: 1; pointer-events: auto; width: 36px !important; min-width: 36px !important;
             max-width: 36px !important; height: 36px !important; flex: 0 0 36px !important;
             margin: 0 !important; padding: 0 !important; border: 1px solid var(--color-border) !important;
@@ -1037,19 +1037,19 @@
                 padding .36s cubic-bezier(.22, 1, .36, 1);
             transition-delay: 0s;
         }
-        .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) {
+        .toolbar.toolbar--hover-mode.toolbar--hover-collapsed {
             width: 48px !important; height: 48px; min-height: 48px; max-height: 48px;
             min-width: 48px; max-width: 48px !important; overflow: hidden !important;
             padding: 5px !important; border-radius: 50%;
             transition-delay: 2s;
         }
-        .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) > :not(#toolbarHoverToggleBtn) {
+        .toolbar.toolbar--hover-mode.toolbar--hover-collapsed > :not(#toolbarHoverToggleBtn) {
             opacity: 0; pointer-events: none; max-width: 0 !important; flex: 0 0 0 !important;
             width: 0 !important; min-width: 0 !important; height: 0 !important;
             margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important;
             transition-delay: 2s;
         }
-        .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) #toolbarHoverToggleBtn {
+        .toolbar.toolbar--hover-mode.toolbar--hover-collapsed #toolbarHoverToggleBtn {
             order: -1; width: 36px; height: 36px; flex: 0 0 36px; margin: 0;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -2777,8 +2777,31 @@
                 if (State.isStreamPaused) resumeStream();
                 else pauseStream();
             });
+            const mainToolbar = $("#mainToolbar");
+            let toolbarHoverCloseTimer = null;
+            mainToolbar.addEventListener("pointerenter", () => {
+                if (toolbarHoverCloseTimer !== null) {
+                    clearTimeout(toolbarHoverCloseTimer);
+                    toolbarHoverCloseTimer = null;
+                }
+                mainToolbar.classList.remove("toolbar--hover-collapsed");
+            });
+            mainToolbar.addEventListener("pointerleave", () => {
+                if (!mainToolbar.classList.contains("toolbar--hover-mode")) return;
+                if (toolbarHoverCloseTimer !== null) clearTimeout(toolbarHoverCloseTimer);
+                toolbarHoverCloseTimer = setTimeout(() => {
+                    toolbarHoverCloseTimer = null;
+                    if (mainToolbar.matches(":hover") || mainToolbar.contains(document.activeElement)) return;
+                    mainToolbar.classList.add("toolbar--hover-collapsed");
+                }, 2000);
+            });
             $("#toolbarHoverToggleBtn").addEventListener("click", () => {
-                const enabled = $("#mainToolbar").classList.toggle("toolbar--hover-mode");
+                if (toolbarHoverCloseTimer !== null) {
+                    clearTimeout(toolbarHoverCloseTimer);
+                    toolbarHoverCloseTimer = null;
+                }
+                mainToolbar.classList.remove("toolbar--hover-collapsed");
+                const enabled = mainToolbar.classList.toggle("toolbar--hover-mode");
                 $("#toolbarHoverToggleBtn").setAttribute("aria-pressed", String(enabled));
                 $("#toolbarHoverToggleBtn").setAttribute("aria-label", enabled ? "غیرفعال‌سازی نمایش با هاور" : "فعال‌سازی نمایش با هاور");
                 try {
