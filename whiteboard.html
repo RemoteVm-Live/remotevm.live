@@ -7,7 +7,6 @@
     <meta name="theme-color" content="#0f172a">
     <meta http-equiv="Content-Security-Policy" content="frame-src https://vdo.ninja;">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23fff' x='10' y='10' width='80' height='80' rx='8'/></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -33,7 +32,7 @@
             --radius-md: 0.5rem;
             --radius-lg: 0.75rem;
             --radius-xl: 1rem;
-            --font-family: 'Vazirmatn', system-ui, sans-serif;
+            --font-family: "Vazirmatn", Tahoma, system-ui, sans-serif;
         }
 
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -171,6 +170,26 @@
         .toolbar__drag-handle svg {
             width: 16px;
             height: 16px;
+        }
+
+        .toolbar__drag-handle,
+        .side-tools__drag-handle {
+            border: 0;
+            background: transparent;
+            font: inherit;
+        }
+        .toolbar__drag-handle:focus-visible,
+        .side-tools__drag-handle:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         /* نشانگر موقعیت */
@@ -524,7 +543,7 @@
             background: white;
             border: 2px dashed var(--color-primary);
             outline: none;
-            font-family: Arial, sans-serif;
+            font-family: inherit;
             padding: 4px 8px;
             min-width: 100px;
             min-height: 30px;
@@ -921,8 +940,9 @@
         }
 
         @media (max-width: 420px) {
-            .toolbar { max-height: 52px; min-height: 48px; }
-            .side-tools { max-height: 52px; }
+            .toolbar { max-height: 48px; min-height: 44px; }
+            .side-tools { max-height: 48px; }
+            .toolbar .tool-btn, .side-tools .tool-btn { flex-basis: 36px; width: 36px; height: 36px; }
         }
 
         @media (hover: hover) {
@@ -974,12 +994,12 @@
             <!-- Main Toolbar - Draggable -->
             <div class="toolbar" id="mainToolbar">
                 <!-- دستگیره درگ -->
-                <div class="toolbar__drag-handle" id="toolbarDragHandle" title="برای جابجایی بکشید">
+                <button class="toolbar__drag-handle" id="toolbarDragHandle" type="button" aria-label="جابجایی نوار ابزار اصلی" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="برای جابجایی با کلیدهای جهت‌نما یا لمس استفاده کنید">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
                         <circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>
                     </svg>
-                </div>
+                </button>
                 
                 <!-- نشانگر موقعیت -->
                 <div class="toolbar__position-indicator" id="toolbarPositionIndicator">X: 0, Y: 0</div>
@@ -997,12 +1017,12 @@
                         <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
                     </svg>
                 </button>
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="highlighter" data-tooltip="هایلایتر (H)">
+                <button class="tool-btn" type="button" aria-label="هایلایتر" aria-pressed="false" data-tool="highlighter" data-tooltip="هایلایتر (H)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
                     </svg>
                 </button>
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="eraser" data-tooltip="پاک‌کن (E)">
+                <button class="tool-btn" type="button" aria-label="پاک‌کن" aria-pressed="false" data-tool="eraser" data-tooltip="پاک‌کن (E)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M20 20H7L3 16c-.4-.4-.4-1 0-1.4l9.6-9.6c.4-.4 1-.4 1.4 0l6.6 6.6c.4.4.4 1 0 1.4L14 20"/>
                     </svg>
@@ -1010,22 +1030,22 @@
 
                 <div class="toolbar__divider"></div>
 
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="line" data-tooltip="خط (L)">
+                <button class="tool-btn" type="button" aria-label="خط" aria-pressed="false" data-tool="line" data-tooltip="خط (L)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="5" y1="19" x2="19" y2="5"/>
                     </svg>
                 </button>
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="arrow" data-tooltip="فلش (A)">
+                <button class="tool-btn" type="button" aria-label="فلش" aria-pressed="false" data-tool="arrow" data-tooltip="فلش (A)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
                     </svg>
                 </button>
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="rectangle" data-tooltip="مستطیل (R)">
+                <button class="tool-btn" type="button" aria-label="مستطیل" aria-pressed="false" data-tool="rectangle" data-tooltip="مستطیل (R)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="18" height="18" rx="2"/>
                     </svg>
                 </button>
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="circle" data-tooltip="دایره (C)">
+                <button class="tool-btn" type="button" aria-label="دایره" aria-pressed="false" data-tool="circle" data-tooltip="دایره (C)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/>
                     </svg>
@@ -1033,12 +1053,12 @@
 
                 <div class="toolbar__divider"></div>
 
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="text" data-tooltip="متن (T)">
+                <button class="tool-btn" type="button" aria-label="متن" aria-pressed="false" data-tool="text" data-tooltip="متن (T)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
                     </svg>
                 </button>
-                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="fill" data-tooltip="پر کردن (F)">
+                <button class="tool-btn" type="button" aria-label="پر کردن" aria-pressed="false" data-tool="fill" data-tooltip="پر کردن (F)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M5 2l5 5"/>
                     </svg>
@@ -1052,7 +1072,7 @@
                 </div>
 
                 <div class="size-control">
-                    <input type="range" class="size-control__slider" id="sizeSlider" min="1" max="50" value="5">
+                    <input type="range" class="size-control__slider" id="sizeSlider" min="1" max="50" value="5" aria-label="اندازه قلم" aria-valuetext="5 پیکسل">
                     <span class="size-control__value" id="sizeValue">5</span>
                 </div>
 
@@ -1080,12 +1100,12 @@
             <!-- Side Tools - Draggable -->
             <div class="side-tools" id="sideTools">
                 <!-- دستگیره درگ -->
-                <div class="side-tools__drag-handle" id="sideToolsDragHandle" title="برای جابجایی بکشید">
+                <button class="side-tools__drag-handle" id="sideToolsDragHandle" type="button" aria-label="جابجایی ابزارهای جانبی" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="برای جابجایی با کلیدهای جهت‌نما یا لمس استفاده کنید">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
                         <circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>
                     </svg>
-                </div>
+                </button>
                 
                 <button class="tool-btn" type="button" aria-label="اشتراک صفحه" id="screenShareBtn" data-tooltip="اشتراک صفحه" title="اشتراک صفحه">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1147,9 +1167,9 @@
     </div>
 
     <div class="modal-overlay" id="startModal">
-        <div class="modal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startModalTitle" tabindex="-1">
             <div class="modal__header">
-                <h2 class="modal__title">🎨 شروع تخته whiteboard.</h2>
+                <h2 class="modal__title" id="startModalTitle">🎨 شروع تخته whiteboard.</h2>
             </div>
             <div class="modal__body">
                 <div class="mode-tabs">
@@ -2216,6 +2236,7 @@
         function setSize(size) {
             State.size = parseInt(size);
             $('#sizeSlider').value = size;
+            $('#sizeSlider').setAttribute('aria-valuetext', `${size} پیکسل`);
             $('#sizeValue').textContent = size;
         }
 
@@ -2230,14 +2251,23 @@
         /* =============================================
            Modal
            ============================================= */
+        let modalReturnFocus = null;
+
         function showModal() {
-            $('#startModal').classList.add('modal-overlay--visible');
+            const modal = $('#startModal');
+            modalReturnFocus = document.activeElement;
+            modal.classList.add('modal-overlay--visible');
             $('#streamId').value = localStorage.getItem('wb_push') || '';
             $('#roomName').value = localStorage.getItem('wb_room') || '';
+            requestAnimationFrame(() => modal.querySelector('.modal').focus());
         }
 
         function hideModal() {
             $('#startModal').classList.remove('modal-overlay--visible');
+            if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') {
+                requestAnimationFrame(() => modalReturnFocus.focus());
+            }
+            modalReturnFocus = null;
         }
 
         function setMode(mode) {
@@ -2313,6 +2343,24 @@
            Keyboard Shortcuts
            ============================================= */
         function handleKeyboard(e) {
+            const modal = $('#startModal');
+            if (modal.classList.contains('modal-overlay--visible')) {
+                if (e.key === 'Escape') { e.preventDefault(); hideModal(); return; }
+                if (e.key === 'Tab') {
+                    const focusable = [...modal.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex="0"]')]
+                        .filter(el => el.getClientRects().length > 0);
+                    if (focusable.length) {
+                        const first = focusable[0], last = focusable[focusable.length - 1];
+                        if (e.shiftKey && (document.activeElement === first || document.activeElement === modal.querySelector('.modal'))) {
+                            e.preventDefault(); last.focus();
+                        } else if (!e.shiftKey && document.activeElement === last) {
+                            e.preventDefault(); first.focus();
+                        }
+                    }
+                    return;
+                }
+                return;
+            }
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
                 if (e.key === 'Escape') {
                     e.target.blur();
@@ -2440,6 +2488,27 @@
             $('#colorInput').addEventListener('input', (e) => setColor(e.target.value));
             $('#colorBtn').addEventListener('click', () => $('#colorInput').click());
             $('#sizeSlider').addEventListener('input', (e) => setSize(e.target.value));
+            [$('#toolbarDragHandle'), $('#sideToolsDragHandle')].forEach((handle) => {
+                handle.addEventListener('keydown', (e) => {
+                    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+                    e.preventDefault();
+                    const manager = handle.id === 'toolbarDragHandle' ? mainToolbarDrag : sideToolsDrag;
+                    if (!manager) return;
+                    const rect = manager.element.getBoundingClientRect();
+                    const step = e.shiftKey ? 24 : 8;
+                    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+                    const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+                    manager.currentX = rect.left + dx;
+                    manager.currentY = rect.top + dy;
+                    manager.element.style.transform = 'none';
+                    manager.element.style.left = `${manager.currentX}px`;
+                    manager.element.style.top = `${manager.currentY}px`;
+                    manager.constrainToBoundary();
+                    manager.savePosition();
+                    manager.hasMoved = true;
+                    manager.updateResetButtonVisibility();
+                });
+            });
             
             // Undo/Redo/Clear buttons
             $('#undoBtn').addEventListener('click', () => {
