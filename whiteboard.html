@@ -734,10 +734,18 @@
             animation: pulse 2s ease-in-out infinite;
         }
 
-        .status-indicator__dot--offline {
-            background: var(--color-warning);
-            animation: none;
-        }
+        .status-indicator__dot--offline { background: var(--color-warning); animation: none; }
+        .status-indicator__dot--error { background: var(--color-danger); animation: none; }
+        .status-indicator__dot--busy { background: var(--color-warning); animation: pulse .8s ease-in-out infinite; }
+        .status-indicator { transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+        .status-indicator.status-indicator--muted { opacity: .35; transform: translateY(4px); }
+        .status-indicator.status-indicator--persistent { opacity: 1; transform: none; }
+        .status-indicator--error { border: 1px solid var(--color-danger); color: var(--color-text-primary); }
+        .viewer-actions { display: none; align-items: center; gap: .5rem; }
+        .viewer-mode .header-actions { display: flex !important; }
+        .viewer-mode #shareBtn { display: none !important; }
+        .viewer-mode .viewer-actions { display: flex; }
+        .viewer-mode .toolbar, .viewer-mode .side-tools, .viewer-mode .undo-info { display: none !important; }
 
         @keyframes pulse {
             0%, 100% { opacity: 1; }
@@ -841,7 +849,6 @@
             .side-tools { bottom: 0.35rem; }
             .header { height: 42px; min-height: 42px; }
         }
-        .viewer-mode .toolbar, .viewer-mode .side-tools, .viewer-mode .header-actions, .viewer-mode .undo-info { display: none !important; }
         .viewer-mode #canvas { pointer-events: none; touch-action: auto; }
         #canvas { touch-action: none; display: block; }
         .tool-btn[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }
@@ -857,6 +864,7 @@
                 <span class="brand__text">RemoteVM Whiteboard</span>
             </div>
             <div class="header-actions">
+                <div class="viewer-actions" id="viewerActions"><button class="btn btn--ghost btn--sm" type="button" id="viewerExitBtn">خروج از اتاق</button></div>
                 <button class="btn btn--primary btn--sm" type="button" id="shareBtn" aria-label="شروع یا نمایش اشتراک‌گذاری تخته">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
@@ -871,6 +879,7 @@
             <div class="share-box" id="shareBox">
                 <input type="text" class="share-box__input" id="viewLinkInput" readonly>
                 <button class="btn btn--secondary btn--sm" id="copyLinkBtn">کپی</button>
+                <button class="btn btn--ghost btn--sm" id="newRoomBtn" type="button">اتاق جدید</button>
                 <button class="btn btn--ghost btn--sm" id="stopShareBtn" type="button">توقف اشتراک</button>
                 <button class="btn btn--ghost btn--icon btn--sm" id="closeShareBox">✕</button>
             </div>
@@ -1511,7 +1520,11 @@
             isViewer: false,
             currentPath: [],
             sharedHistory: [],
-            sharedRedo: []
+            sharedRedo: [],
+            sharedSnapshot: null,
+            connectedPeers: new Set(),
+            statusTimer: null,
+            startPending: false
         };
 
         /* =============================================
@@ -1566,6 +1579,20 @@
         /* =============================================
            UI Updates
            ============================================= */
+        function updateStatus(message, success = false, options = {}) {
+            const indicator = $("#statusIndicator"), dot = $("#statusDot"), text = $("#statusText");
+            if (!indicator || !dot || !text) return;
+            clearTimeout(State.statusTimer);
+            text.textContent = message;
+            dot.classList.toggle("status-indicator__dot--offline", !success && !options.error && !options.busy);
+            dot.classList.toggle("status-indicator__dot--error", !!options.error);
+            dot.classList.toggle("status-indicator__dot--busy", !!options.busy);
+            indicator.classList.toggle("status-indicator--error", !!options.error);
+            indicator.classList.add("status-indicator--persistent");
+            indicator.classList.remove("status-indicator--muted");
+            if (options.transient) State.statusTimer = setTimeout(() => indicator.classList.add("status-indicator--muted"), options.duration || 3200);
+        }
+
         function updateUndoRedoUI(info) {
             $('#undoBtn').disabled = !info.canUndo;
             $('#redoBtn').disabled = !info.canRedo;
