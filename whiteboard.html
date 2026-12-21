@@ -947,6 +947,9 @@
         /* Hover-collapsed and orientation modes for the main toolbar. */
         .toolbar { transition: box-shadow .2s ease, border-color .2s ease, width .28s ease, height .28s ease, max-width .28s ease; }
         .toolbar.toolbar--vertical { flex-direction: column; align-items: stretch; width: max-content; max-width: 72px; max-height: min(80vh, 720px); overflow-x: hidden; overflow-y: auto; padding: 8px !important; }
+        .toolbar.toolbar--vertical { padding: 2.25rem 8px 8px !important; }
+        .toolbar.toolbar--vertical .toolbar__drag-handle { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 1.75rem; border-left: 0; border-bottom: 1px solid var(--color-border); border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+        .toolbar.toolbar--vertical .toolbar__drag-handle svg { transform: rotate(90deg); }
         .toolbar.toolbar--vertical .toolbar__divider { width: 28px; height: 1px; margin: 3px auto; }
         .toolbar.toolbar--vertical .size-control { flex-direction: column; min-height: 100px; }
         .toolbar.toolbar--vertical .size-control__slider { transform: rotate(-90deg); width: 64px; }
@@ -964,7 +967,7 @@
             transition-delay: .32s;
         }
         .toolbar.toolbar--hover-mode:not(:hover):not(:focus-within) #toolbarHoverToggleBtn {
-            width: 36px; height: 36px; flex: 0 0 36px;
+            order: -1; width: 36px; height: 36px; flex: 0 0 36px; margin: 0;
         }
         .toolbar__mode-btn { color: var(--color-text-secondary); }
         .toolbar__mode-btn[aria-pressed="true"] { color: var(--color-primary); background: var(--color-primary-light); }
@@ -1290,6 +1293,7 @@
                 this.currentX = 0;
                 this.currentY = 0;
                 this.hasMoved = false;
+                this.dragActivated = false;
                 
                 this.init();
             }
@@ -1350,7 +1354,8 @@
                 this.currentX = x;
                 this.currentY = y;
                 
-                // Remove default transform
+                // Saved coordinates are viewport coordinates.
+                this.element.style.position = 'fixed';
                 this.element.style.transform = 'none';
                 this.element.style.left = `${x}px`;
                 this.element.style.top = `${y}px`;
@@ -1409,24 +1414,18 @@
 
             startDrag(clientX, clientY) {
                 this.isDragging = true;
-                
-                // Get current position
+                this.dragActivated = false;
+
+                // Keep the current CSS position untouched until the pointer really moves.
                 const rect = this.element.getBoundingClientRect();
                 this.initialX = rect.left;
                 this.initialY = rect.top;
                 this.currentX = rect.left;
                 this.currentY = rect.top;
-                
-                // Remove transform and set position
-                this.element.style.transform = 'none';
-                this.element.style.left = `${this.currentX}px`;
-                this.element.style.top = `${this.currentY}px`;
-                
                 this.startX = clientX;
                 this.startY = clientY;
-                
+
                 this.element.classList.add('dragging');
-                
                 if (this.options.onDragStart) {
                     this.options.onDragStart({ x: this.currentX, y: this.currentY });
                 }
@@ -1449,12 +1448,21 @@
             drag(clientX, clientY) {
                 const deltaX = clientX - this.startX;
                 const deltaY = clientY - this.startY;
-                
+                if (!this.dragActivated) {
+                    if (Math.hypot(deltaX, deltaY) < 6) return;
+                    this.dragActivated = true;
+                    // Switch to fixed viewport coordinates only after a real drag starts.
+                    this.element.style.position = 'fixed';
+                    this.element.style.transform = 'none';
+                    this.element.style.left = `${this.initialX}px`;
+                    this.element.style.top = `${this.initialY}px`;
+                }
+
                 this.currentX = this.initialX + deltaX;
                 this.currentY = this.initialY + deltaY;
-                
+
                 this.constrainToBoundary();
-                
+
                 this.element.style.left = `${this.currentX}px`;
                 this.element.style.top = `${this.currentY}px`;
                 
@@ -1482,9 +1490,11 @@
                 this.isDragging = false;
                 this.element.classList.remove('dragging');
                 
-                // Check if actually moved
-                const moved = Math.abs(this.currentX - this.initialX) > 5 || 
-                             Math.abs(this.currentY - this.initialY) > 5;
+                // A click/tap without a real drag must not rewrite the toolbar position.
+                const moved = this.dragActivated && (
+                    Math.abs(this.currentX - this.initialX) > 5 ||
+                    Math.abs(this.currentY - this.initialY) > 5
+                );
                 
                 if (moved) {
                     this.hasMoved = true;
@@ -1502,7 +1512,8 @@
                 this.currentX = 0;
                 this.currentY = 0;
                 
-                // Reset to default CSS
+                // Reset to default CSS positioning.
+                this.element.style.position = '';
                 this.element.style.transform = '';
                 this.element.style.left = '';
                 this.element.style.top = '';
@@ -2282,19 +2293,26 @@
         async function pauseStream() {
             if (State.isViewer || State.streamConfig?.mode !== "stream" || State.isStreamPaused) return;
             const config = { ...State.streamConfig };
+            State.isStreamPaused = true;
+            const control = $("#stopShareBtn");
+            if (control) control.disabled = true;
             await stopStream();
             State.streamConfig = config;
-            State.isStreamPaused = true;
             document.body.classList.add("host-stream-mode");
             updateShareControl(true);
             $("#shareBox").classList.remove("share-box--visible");
             updateStatus("اشتراک متوقف شد؛ برای ادامه، شروع مجدد را بزنید", false);
+            if (control) control.disabled = false;
             showToast("اشتراک متوقف شد؛ محتوای تخته حفظ شده است");
         }
         async function resumeStream() {
             if (!State.isStreamPaused || State.streamConfig?.mode !== "stream") return;
             const config = { ...State.streamConfig };
-            await startStream(config);
+            State.isStreamPaused = false;
+            const control = $("#stopShareBtn");
+            if (control) control.disabled = true;
+            try { await startStream(config); }
+            finally { if (control) control.disabled = false; }
             showToast("در حال شروع مجدد اشتراک تخته");
         }
         async function stopStream() {
@@ -2309,6 +2327,10 @@
             if (streamIframe) { streamIframe.remove(); streamIframe = null; }
             State.streamConfig = null;
             document.body.classList.remove("host-stream-mode");
+            if (State.isViewer && !State.screenShare) {
+                const video = $("#screenShareVideo");
+                video.pause(); video.srcObject = null; video.style.display = "none";
+            }
         }
         async function exitViewer() {
             await stopStream(); State.isViewer = false; State.streamConfig = null; State.isStreamPaused = false;
@@ -2369,7 +2391,7 @@
 
         function generateId(len=12){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';const bytes=new Uint8Array(len);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<len;i++)bytes[i]=Math.floor(Math.random()*256);return Array.from(bytes,b=>chars[b%chars.length]).join('');}
 
-        function handleStart() {
+        async function handleStart() {
             if (State.startPending) return;
             State.startPending = true;
             const button = $("#startBtn");
@@ -2379,12 +2401,12 @@
                 hideModal();
                 if (mode === "offline") {
                     updateStatus("در حال آماده‌سازی تخته آفلاین…", false, { busy: true });
-                    startStream({ mode: "offline" });
+                    await startStream({ mode: "offline" });
                 } else {
                     const push = $("#streamId").value.trim() || generateId();
                     const room = $("#roomName").value.trim();
                     const password = $("#streamPassword").value.trim();
-                    startStream({ mode: "stream", push, room, password });
+                    await startStream({ mode: "stream", push, room, password });
                 }
             } catch (error) {
                 console.error("Whiteboard start failed:", error);
@@ -2605,7 +2627,11 @@
                 const enabled = $("#mainToolbar").classList.toggle("toolbar--hover-mode");
                 $("#toolbarHoverToggleBtn").setAttribute("aria-pressed", String(enabled));
                 $("#toolbarHoverToggleBtn").setAttribute("aria-label", enabled ? "غیرفعال‌سازی نمایش با هاور" : "فعال‌سازی نمایش با هاور");
-                try { localStorage.setItem(CONFIG.TOOLBAR_MODE_KEY, JSON.stringify({ hover: enabled })); } catch (_) {}
+                try {
+                    const saved = JSON.parse(localStorage.getItem(CONFIG.TOOLBAR_MODE_KEY) || "{}");
+                    saved.hover = enabled;
+                    localStorage.setItem(CONFIG.TOOLBAR_MODE_KEY, JSON.stringify(saved));
+                } catch (_) {}
             });
             $("#toolbarOrientationBtn").addEventListener("click", () => {
                 const vertical = $("#mainToolbar").classList.toggle("toolbar--vertical");
