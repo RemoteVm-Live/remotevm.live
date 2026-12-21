@@ -1694,6 +1694,7 @@
             screenImage: null,
             screenAspectRatio: null,
             isStoppingScreenShare: false,
+            remoteScreenStream: null,
             isViewer: false,
             currentPath: [],
             sharedHistory: [],
@@ -2215,11 +2216,14 @@
                 if (payload) receiveSharedData(payload, event.detail?.uuid);
             });
             sdk.addEventListener("track", event => {
-                if (mode !== "viewer" || !event.detail?.track || event.detail.track.kind !== "video") return;
+                const track = event.detail?.track;
+                if (mode !== "viewer" || !track || track.kind !== "video") return;
                 const video = $("#screenShareVideo");
-                const settings = event.detail.track.getSettings?.() || {};
+                const settings = track.getSettings?.() || {};
                 if (settings.width && settings.height) setScreenAspectRatio(settings.width / settings.height);
-                const stream = event.detail.streams?.[0] || new MediaStream([event.detail.track]);
+                const stream = State.remoteScreenStream || (State.remoteScreenStream = new MediaStream());
+                stream.getVideoTracks().forEach(existing => { if (existing !== track) stream.removeTrack(existing); });
+                if (!stream.getTracks().includes(track)) stream.addTrack(track);
                 video.srcObject = stream;
                 video.style.width = canvas.style.width;
                 video.style.height = canvas.style.height;
@@ -2228,15 +2232,17 @@
                 video.muted = true; video.playsInline = true;
                 video.play().catch(() => updateStatus("برای نمایش تصویر اشتراکی، پخش ویدئو را فعال کنید", false, { transient: true }));
                 const removeRemoteVideo = () => {
-                    if (video.srcObject !== stream) return;
-                    const hasLiveVideo = stream.getVideoTracks().some(track => track.readyState === "live");
-                    if (!hasLiveVideo) {
+                    if (stream.getTracks().includes(track)) stream.removeTrack(track);
+                    const hasLiveVideo = stream.getVideoTracks().some(item => item.readyState === "live");
+                    if (!hasLiveVideo && video.srcObject === stream) {
                         video.pause(); video.srcObject = null; video.style.display = "none";
                         setScreenAspectRatio(null);
                     }
                 };
-                event.detail.track.addEventListener("ended", removeRemoteVideo, { once: true });
-                stream.addEventListener("removetrack", removeRemoteVideo);
+                track.addEventListener("ended", removeRemoteVideo, { once: true });
+                (event.detail.streams || []).forEach(sourceStream => {
+                    sourceStream.addEventListener("removetrack", e => { if (e.track === track) removeRemoteVideo(); });
+                });
             });
         }
         async function createVdoSdk(config, mode) {
@@ -2318,6 +2324,9 @@
         async function startViewer(config) {
             await stopStream();
             State.isViewer = true; State.isStreamPaused = false; State.streamConfig = config;
+            State.remoteScreenStream = new MediaStream();
+            $("#screenShareVideo").srcObject = State.remoteScreenStream;
+            $("#screenShareVideo").style.display = "none";
             document.body.classList.remove("host-stream-mode");
             document.body.classList.add("viewer-mode");
             $("#startModal").classList.remove("modal-overlay--visible"); $("#shareBox").classList.remove("share-box--visible");
@@ -2373,7 +2382,12 @@
             document.body.classList.remove("host-stream-mode");
             if (State.isViewer && !State.screenShare) {
                 const video = $("#screenShareVideo");
+                if (State.remoteScreenStream) {
+                    State.remoteScreenStream.getTracks().forEach(track => State.remoteScreenStream.removeTrack(track));
+                    State.remoteScreenStream = null;
+                }
                 video.pause(); video.srcObject = null; video.style.display = "none";
+                setScreenAspectRatio(null);
             }
         }
         async function exitViewer() {
