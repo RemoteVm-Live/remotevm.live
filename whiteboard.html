@@ -1877,11 +1877,11 @@
             catch (error) { console.warn("Whiteboard data send failed:", error); updateStatus("خطا در ارسال تغییرات", false, { error: true }); return false; }
         }
         function publishOperation(operation) {
-            if (!State.isStreaming || State.isViewer) return;
+            if (State.isViewer || State.streamConfig?.mode !== "stream") return;
             State.sharedHistory.push(operation);
             if (State.sharedHistory.length > MAX_SHARED_HISTORY) State.sharedHistory.shift();
             State.sharedRedo.length = 0;
-            sendP2P({ drawingData: operation });
+            if (State.isStreaming) sendP2P({ drawingData: operation });
         }
         function createSharedSnapshot() {
             try {
@@ -2168,7 +2168,7 @@
             if (ctrl && key === 'z' && !shift) {
                 e.preventDefault();
                 if (history.undo()) {
-                    if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);sendP2P({ drawingData: "undo" });}
+                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendP2P({ drawingData: "undo" });}
                     showShortcutHint('Ctrl+Z', 'برگرداندن');
                 }
                 return;
@@ -2178,7 +2178,7 @@
             if (ctrl && (key === 'y' || (key === 'z' && shift))) {
                 e.preventDefault();
                 if (history.redo()) {
-                    if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);sendP2P({ drawingData: "redo" });}}
+                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendP2P({ drawingData: "redo" });}}
                     showShortcutHint(key === 'y' ? 'Ctrl+Y' : 'Ctrl+Shift+Z', 'دوباره');
                 }
                 return;
@@ -2283,11 +2283,11 @@
             
             // Undo/Redo/Clear buttons
             $('#undoBtn').addEventListener('click', () => {
-                if (history.undo()) { if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);sendP2P({ drawingData: "undo" });} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
+                if (history.undo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendP2P({ drawingData: "undo" });} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
             });
             
             $('#redoBtn').addEventListener('click', () => {
-                if (history.redo()) { if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);sendP2P({ drawingData: "redo" });}} showShortcutHint('Ctrl+Y', 'دوباره'); }
+                if (history.redo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendP2P({ drawingData: "redo" });}} showShortcutHint('Ctrl+Y', 'دوباره'); }
             });
             
             $('#clearBtn').addEventListener('click', () => {
