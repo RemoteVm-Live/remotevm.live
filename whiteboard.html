@@ -249,6 +249,8 @@
 
         .canvas-wrapper {
             position: relative;
+            background: #ffffff;
+            border-radius: var(--radius-lg);
             width: 100%;
             height: 100%;
             display: flex;
@@ -256,8 +258,8 @@
             justify-content: center;
         }
 
-        #canvas {
-            background: white;
+        #screenShareVideo { position:absolute; z-index:0; display:none; object-fit:contain; background:#fff; border-radius:var(--radius-lg); max-width:100%; max-height:100%; }
+        #canvas { position:relative; z-index:1; background:transparent;
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-xl);
             cursor: crosshair;
@@ -1002,6 +1004,7 @@
 
             <div class="canvas-container">
                 <div class="canvas-wrapper" id="canvasWrapper" data-tool="brush">
+                    <video id="screenShareVideo" muted playsinline aria-hidden="true"></video>
                     <canvas id="canvas"></canvas>
                 </div>
             </div>
@@ -1557,13 +1560,7 @@
             clearCanvas();
         }
 
-        function clearCanvas() {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            if (State.screenImage) {
-                ctx.drawImage(State.screenImage, 0, 0, canvas.width, canvas.height);
-            }
-        }
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
 
         /* =============================================
            UI Updates
@@ -1794,38 +1791,31 @@
            Screen Share
            ============================================= */
         async function toggleScreenShare() {
+            const video = $('#screenShareVideo');
             if (State.screenShare) {
-                State.screenShare.getTracks().forEach(t => t.stop());
-                State.screenShare = null;
-                State.screenImage = null;
-                resizeCanvas();
-                $('#screenShareBtn').classList.remove('tool-btn--active');
-                showToast('اشتراک صفحه متوقف شد');
-                return;
+                State.screenShare.getTracks().forEach(track => track.stop());
+                State.screenShare = null; State.screenImage = null;
+                video.pause(); video.srcObject = null; video.style.display = 'none';
+                $('#screenShareBtn').classList.remove('tool-btn--active'); showToast('اشتراک صفحه متوقف شد'); return;
             }
-            
+            if (!navigator.mediaDevices?.getDisplayMedia) { showToast('مرورگر از اشتراک‌گذاری صفحه پشتیبانی نمی‌کند', 'error'); return; }
             try {
-                State.screenShare = await navigator.mediaDevices.getDisplayMedia({ video: true });
-                const video = document.createElement('video');
-                video.srcObject = State.screenShare;
-                video.play();
-                
-                video.onloadeddata = () => {
-                    State.screenImage = video;
-                    clearCanvas();
-                };
-                
-                State.screenShare.getVideoTracks()[0].onended = () => {
-                    State.screenShare = null;
-                    State.screenImage = null;
-                    resizeCanvas();
-                    $('#screenShareBtn').classList.remove('tool-btn--active');
-                };
-                
-                $('#screenShareBtn').classList.add('tool-btn--active');
-                showToast('اشتراک صفحه شروع شد');
-            } catch (e) {
-                showToast('خطا در اشتراک صفحه', 'error');
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: false });
+                const track = stream.getVideoTracks()[0]; if (!track) throw new Error('No display video track');
+                State.screenShare = stream; State.screenImage = video; video.srcObject = stream;
+                video.style.width = canvas.style.width; video.style.height = canvas.style.height;
+                video.style.left = '50%'; video.style.top = '50%'; video.style.transform = 'translate(-50%, -50%)'; video.style.display = 'block';
+                await video.play();
+                track.addEventListener('ended', () => {
+                    State.screenShare = null; State.screenImage = null; video.pause(); video.srcObject = null; video.style.display = 'none';
+                    $('#screenShareBtn').classList.remove('tool-btn--active'); showToast('اشتراک صفحه متوقف شد');
+                }, { once: true });
+                $('#screenShareBtn').classList.add('tool-btn--active'); showToast('پیش‌نمایش زنده صفحه فعال شد');
+            } catch (error) {
+                if (State.screenShare) State.screenShare.getTracks().forEach(track => track.stop());
+                State.screenShare = null; State.screenImage = null; video.pause(); video.srcObject = null; video.style.display = 'none';
+                $('#screenShareBtn').classList.remove('tool-btn--active');
+                showToast(error?.name === 'NotAllowedError' ? 'درخواست اشتراک صفحه لغو شد' : 'خطا در اشتراک صفحه', 'error');
             }
         }
 
@@ -1858,7 +1848,7 @@
         function receiveSharedData(data){
             if(!data||typeof data!=="object")return;
             if(Array.isArray(data.drawingHistory)){clearCanvas();history.clear();State.sharedHistory=data.drawingHistory.slice(-MAX_SHARED_HISTORY);State.sharedHistory.forEach(drawRemoteOperation);return;}
-            const op=data.drawingData;if(!op)return;if(op==="undo"){history.undo();State.sharedHistory.pop();return;}if(op==="redo"){history.redo();return;}if(op==="clear"){clearCanvas();history.saveState(true);State.sharedHistory=[];return;}
+            const op=data.drawingData;if(!op)return;if(op==="undo"){history.undo();const removed=State.sharedHistory.pop();if(removed)State.sharedRedo.push(removed);return;}if(op==="redo"){history.redo();const restored=State.sharedRedo.pop();if(restored)State.sharedHistory.push(restored);return;}if(op==="clear"){clearCanvas();history.saveState(true);State.sharedHistory=[];return;}
             if(typeof op!=="object")return;drawRemoteOperation(op);State.sharedHistory.push(op);if(State.sharedHistory.length>MAX_SHARED_HISTORY)State.sharedHistory.shift();
         }
         function attachVdoMessageHandler(iframe,mode){
@@ -1903,10 +1893,10 @@
         }
 
         function download() {
-            const link = document.createElement('a');
-            link.download = `whiteboard-${Date.now()}.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
+            const exportCanvas=document.createElement('canvas');exportCanvas.width=canvas.width;exportCanvas.height=canvas.height;
+            const exportContext=exportCanvas.getContext('2d');exportContext.fillStyle='#ffffff';exportContext.fillRect(0,0,exportCanvas.width,exportCanvas.height);
+            if(State.screenImage?.readyState>=2)exportContext.drawImage(State.screenImage,0,0,exportCanvas.width,exportCanvas.height);exportContext.drawImage(canvas,0,0);
+            const link=document.createElement('a');link.download=`whiteboard-${Date.now()}.png`;link.href=exportCanvas.toDataURL('image/png');link.click();
             showToast('تصویر دانلود شد');
         }
 
@@ -2002,6 +1992,7 @@
             if (ctrl && key === 'z' && !shift) {
                 e.preventDefault();
                 if (history.undo()) {
+                    if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'undo'}}},VDO_ORIGIN);}
                     showShortcutHint('Ctrl+Z', 'برگرداندن');
                 }
                 return;
@@ -2011,6 +2002,7 @@
             if (ctrl && (key === 'y' || (key === 'z' && shift))) {
                 e.preventDefault();
                 if (history.redo()) {
+                    if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'redo'}}},VDO_ORIGIN);}}
                     showShortcutHint(key === 'y' ? 'Ctrl+Y' : 'Ctrl+Shift+Z', 'دوباره');
                 }
                 return;
@@ -2165,6 +2157,7 @@
             // Resize
             const handleResize=()=>{clearTimeout(window.resizeTimer);window.resizeTimer=setTimeout(()=>{const previous=document.createElement('canvas');previous.width=canvas.width;previous.height=canvas.height;previous.getContext('2d').drawImage(canvas,0,0);resizeCanvas();ctx.drawImage(previous,0,0,canvas.width,canvas.height);},120);};
             window.addEventListener('resize',handleResize);if(window.visualViewport)window.visualViewport.addEventListener('resize',handleResize);
+            if(window.ResizeObserver){const videoObserver=new ResizeObserver(()=>{const video=$('#screenShareVideo');if(video.style.display!=='none'){video.style.width=canvas.style.width;video.style.height=canvas.style.height;}});videoObserver.observe(canvasWrapper);}
             
             // Cleanup
             window.addEventListener('pagehide', () => { stopStream(); if(State.screenShare)State.screenShare.getTracks().forEach(track=>track.stop()); });
