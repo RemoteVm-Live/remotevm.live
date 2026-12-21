@@ -2088,20 +2088,29 @@
         function generateId(len=12){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';const bytes=new Uint8Array(len);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<len;i++)bytes[i]=Math.floor(Math.random()*256);return Array.from(bytes,b=>chars[b%chars.length]).join('');}
 
         function handleStart() {
-            const mode = $('.mode-tab--active').dataset.mode;
-            
-            if (mode === 'offline') {
-                startStream({ mode: 'offline' });
+            if (State.startPending) return;
+            State.startPending = true;
+            const button = $("#startBtn");
+            button.disabled = true; button.setAttribute("aria-busy", "true");
+            try {
+                const mode = $(".mode-tab--active").dataset.mode;
                 hideModal();
-                return;
+                if (mode === "offline") {
+                    updateStatus("در حال آماده‌سازی تخته آفلاین…", false, { busy: true });
+                    startStream({ mode: "offline" });
+                } else {
+                    const push = $("#streamId").value.trim() || generateId();
+                    const room = $("#roomName").value.trim();
+                    const password = $("#streamPassword").value.trim();
+                    startStream({ mode: "stream", push, room, password });
+                }
+            } catch (error) {
+                console.error("Whiteboard start failed:", error);
+                updateStatus("شروع تخته ناموفق بود", false, { error: true });
+                showToast("شروع تخته ناموفق بود؛ دوباره تلاش کنید", "error");
+            } finally {
+                State.startPending = false; button.disabled = false; button.removeAttribute("aria-busy");
             }
-            
-            const push = $('#streamId').value.trim() || generateId();
-            const room = $('#roomName').value.trim();
-            const password = $('#streamPassword').value.trim();
-            
-            startStream({ mode: 'stream', push, room, password });
-            hideModal();
         }
 
         /* =============================================
@@ -2159,7 +2168,7 @@
             if (ctrl && key === 'z' && !shift) {
                 e.preventDefault();
                 if (history.undo()) {
-                    if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'undo'}}},VDO_ORIGIN);}
+                    if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);sendP2P({ drawingData: "undo" });}
                     showShortcutHint('Ctrl+Z', 'برگرداندن');
                 }
                 return;
@@ -2169,7 +2178,7 @@
             if (ctrl && (key === 'y' || (key === 'z' && shift))) {
                 e.preventDefault();
                 if (history.redo()) {
-                    if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'redo'}}},VDO_ORIGIN);}}
+                    if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);sendP2P({ drawingData: "redo" });}}
                     showShortcutHint(key === 'y' ? 'Ctrl+Y' : 'Ctrl+Shift+Z', 'دوباره');
                 }
                 return;
@@ -2274,11 +2283,11 @@
             
             // Undo/Redo/Clear buttons
             $('#undoBtn').addEventListener('click', () => {
-                if (history.undo()) { if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'undo'}}},VDO_ORIGIN);} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
+                if (history.undo()) { if(State.isStreaming){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);sendP2P({ drawingData: "undo" });} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
             });
             
             $('#redoBtn').addEventListener('click', () => {
-                if (history.redo()) { if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);streamIframe?.contentWindow?.postMessage({sendData:{overlayNinja:{drawingData:'redo'}}},VDO_ORIGIN);}} showShortcutHint('Ctrl+Y', 'دوباره'); }
+                if (history.redo()) { if(State.isStreaming){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);sendP2P({ drawingData: "redo" });}} showShortcutHint('Ctrl+Y', 'دوباره'); }
             });
             
             $('#clearBtn').addEventListener('click', () => {
@@ -2314,7 +2323,17 @@
                 tab.addEventListener('click', () => setMode(tab.dataset.mode));
             });
             
-            $('#startBtn').addEventListener('click', handleStart);
+            $("#startBtn").addEventListener("click", handleStart);
+            $("#viewerExitBtn").addEventListener("click", exitViewer);
+            $("#newRoomBtn").addEventListener("click", () => {
+                stopStream(); State.isViewer = false; State.streamConfig = null;
+                State.sharedHistory = []; State.sharedRedo = []; State.sharedSnapshot = null;
+                document.body.classList.remove("viewer-mode");
+                $("#shareBox").classList.remove("share-box--visible");
+                $("#streamId").value = ""; $("#streamPassword").value = "";
+                updateStatus("برای ساخت اتاق جدید آماده‌ای", false, { transient: true });
+                showModal();
+            });
             $('#startModal').addEventListener('click', (e) => {
                 if (e.target === $('#startModal')) hideModal();
             });
@@ -2399,8 +2418,14 @@
             bindEvents();
             
             // Check URL params
-            const params=new URLSearchParams(window.location.search);const room=params.get('room')||params.get('r');const push=params.get('push')||params.get('id');const view=params.get('view');const password=params.get('password')||params.get('p');
-            if(view)startViewer({view,room,password});else if(room||push)startStream({mode:'stream',push:push||generateId(),room,password});else showModal();
+            const params = new URLSearchParams(window.location.search);
+            const room = params.get("room") || params.get("r");
+            const push = params.get("push") || params.get("id");
+            const view = params.get("view");
+            const password = params.get("password") || params.get("p");
+            if (view) startViewer({ view, room, password });
+            else if (room || push) startStream({ mode: "stream", push: push || generateId(), room, password });
+            else { updateStatus("برای شروع، تخته را راه‌اندازی کن", false, { transient: true }); showModal(); }
             
             console.log('✅ نوار ابزار قابل جابجایی فعال شد - از دستگیره سمت راست استفاده کنید');
         }
