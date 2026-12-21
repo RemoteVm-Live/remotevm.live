@@ -1990,7 +1990,7 @@
         }
         function startStream(config) {
             if (config.mode === "offline") {
-                stopStream(); State.isStreaming = false; State.isViewer = false; document.body.classList.remove("viewer-mode");
+                stopStream(); State.isStreaming = false; State.isViewer = false; State.streamConfig = { mode: "offline" }; document.body.classList.remove("viewer-mode");
                 $("#shareBox").classList.remove("share-box--visible");
                 updateStatus("حالت آفلاین فعال است", false, { transient: true });
                 return;
@@ -2030,7 +2030,7 @@
                 try { streamIframe.contentWindow?.postMessage({ disconnect: true }, VDO_ORIGIN); } catch (_) {}
                 streamIframe.remove(); streamIframe = null;
             }
-            State.isStreaming = false; State.connectedPeers.clear();
+            State.isStreaming = false; State.connectedPeers.clear(); State.streamConfig = null;
         }
         function exitViewer() {
             stopStream(); State.isViewer = false; State.streamConfig = null;
