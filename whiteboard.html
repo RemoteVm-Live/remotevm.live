@@ -2220,10 +2220,10 @@
                 if (mode !== "viewer" || !track || track.kind !== "video") return;
                 const video = $("#screenShareVideo");
                 const settings = track.getSettings?.() || {};
-                if (settings.width && settings.height) setScreenAspectRatio(settings.width / settings.height);
                 const stream = State.remoteScreenStream || (State.remoteScreenStream = new MediaStream());
                 stream.getVideoTracks().forEach(existing => { if (existing !== track) stream.removeTrack(existing); });
                 if (!stream.getTracks().includes(track)) stream.addTrack(track);
+                if (settings.width && settings.height) setScreenAspectRatio(settings.width / settings.height);
                 video.srcObject = stream;
                 video.style.width = canvas.style.width;
                 video.style.height = canvas.style.height;
