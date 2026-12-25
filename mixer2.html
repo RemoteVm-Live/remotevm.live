@@ -5639,6 +5639,9 @@ let callbackSequence=0;
 let refreshInFlight=null;
 let refreshSequence=0;
 let lastAuthoritativeSlotSync=0;
+let lastAppliedSourceGeneration=0;
+let lastAppliedSlotGeneration=0;
+let slotEventVersion=0;
 const resourceState={
  engine:"connecting",
  lastSync:null,
@@ -5672,13 +5675,13 @@ function sendEngineAction(action,target,value,timeout=4500){
   catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
  });
 }
-function requestEngineSnapshot(kind,timeout=4500){
+function requestEngineSnapshot(kind,timeout=4500,generation=refreshSequence){
  return new Promise((resolve,reject)=>{
   let origin;
   try{origin=engineOrigin()}catch(e){reject(e);return}
   const cib=nextCallbackId(kind);
   const timer=setTimeout(()=>{pendingCallbacks.delete(cib);reject(new Error("پاسخ "+(kind==="guestList"?"فهرست مهمانان":"فهرست منابع")+" از موتور دریافت نشد."))},timeout);
-  pendingCallbacks.set(cib,{kind,resolve,reject,timer});
+  pendingCallbacks.set(cib,{kind,resolve,reject,timer,generation,slotEventVersion});
   const message=kind==="guestList"?{getGuestList:true,cib}:{getStreamIDs:true,cib};
   try{iframe.contentWindow.postMessage(message,origin)}
   catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
@@ -5762,17 +5765,22 @@ function settleCallback(data){
  if(pending.kind==="guestList"){
   const payload=readGuestPayload(data);
   if(payload===null){pending.reject(new Error("پاسخ موتور فاقد guestList معتبر است."));return}
-  syncGuestPositions(payload);
+  if(pending.generation>=lastAppliedSlotGeneration&&pending.slotEventVersion===slotEventVersion){
+   if(syncGuestPositions(payload))lastAppliedSlotGeneration=pending.generation;
+  }
   pending.resolve(payload);
   return;
  }
  if(pending.kind==="streamIDs"){
   const ids=normalizeStreamIDs(data.streamIDs!==undefined?data.streamIDs:(data.result!==undefined?data.result:null));
   if(!ids.length&&data.streamIDs===undefined&&data.result===undefined){pending.reject(new Error("پاسخ موتور فاقد فهرست منابع است."));return}
-  resourceState.sourceIDs=ids;
-  streamIDs=ids.slice();
-  updateList();
-  render();
+  if(pending.generation>=lastAppliedSourceGeneration){
+   lastAppliedSourceGeneration=pending.generation;
+   resourceState.sourceIDs=ids;
+   streamIDs=ids.slice();
+   updateList();
+   render();
+  }
   pending.resolve(ids);
  }
 }
@@ -5790,12 +5798,13 @@ function handleAdapterMessage(e){
   render();
  }
  const guestPayload=readGuestPayload(data);
- if(guestPayload!==null){
+ if(guestPayload!==null&&!data.cib){
   const snapshot=normalizeGuestSnapshot(guestPayload);
   snapshot.meta.forEach((value,key)=>resourceState.sourceMeta.set(key,value));
-  if(snapshot.recognized)syncGuestPositions(guestPayload);
+  if(snapshot.recognized){syncGuestPositions(guestPayload);lastAppliedSlotGeneration=refreshSequence}
  }
  if(data.action==="slot-updated"){
+  slotEventVersion++;
   const slot=Number(data.value),id=data.streamID?String(data.streamID):"";
   Object.keys(guestPositions).forEach(key=>{if(guestPositions[key]===id||Number(key)===slot)delete guestPositions[key]});
   if(id&&slot>=1&&slot<=5)guestPositions[slot]=id;
@@ -6039,8 +6048,8 @@ async function refreshResources(options={}){
   if(!options.quiet)msg("در حال دریافت وضعیت تازه از موتور…");
   render();
   const results=await Promise.allSettled([
-   requestEngineSnapshot("streamIDs"),
-   requestEngineSnapshot("guestList")
+   requestEngineSnapshot("streamIDs",4500,sequence),
+   requestEngineSnapshot("guestList",4500,sequence)
   ]);
   if(sequence!==refreshSequence)return {stale:true,slotSnapshotValid:resourceState.slotSnapshotValid};
   const streams=results[0],guests=results[1];
