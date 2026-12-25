@@ -5736,8 +5736,11 @@ async function assign(slot,stream){
  if(selected===destinationOwner)return;
  if(selected&&!sources().includes(selected)){msg("منبع دیگر در دسترس نیست؛ فهرست منابع را تازه‌سازی کنید.");refresh();return}
  const sourceSlot=selected?Object.keys(guestPositions).find(k=>guestPositions[k]===selected):null;
+ const lockedSlots=new Set([n]);
+ if(sourceSlot)lockedSlots.add(Number(sourceSlot)-1);
+ if(Array.from(lockedSlots).some(index=>pendingSlots.has(index)))return;
  let displacedCleared=false;
- pendingSlots.add(n);render();
+ lockedSlots.forEach(index=>pendingSlots.add(index));render();
  try{
   if(!selected){
    await sendEngineAction("setslot",destinationOwner,0);
@@ -5760,14 +5763,15 @@ async function assign(slot,stream){
   if(displacedCleared&&destinationOwner){
    try{
     const latest=await requestGuestList(1800);
-    const occupied=Object.values(guestPositions).includes(destinationOwner);
-    if(!occupied)await sendEngineAction("setslot",destinationOwner,key,2200);
+    const destinationStillOccupied=!!guestPositions[key];
+    const ownerAlreadyRestored=Object.values(guestPositions).includes(destinationOwner);
+    if(!destinationStillOccupied&&!ownerAlreadyRestored)await sendEngineAction("setslot",destinationOwner,key,2200);
    }catch(rollbackError){console.error("Slot rollback failed",rollbackError)}
   }
   try{await requestGuestList(1800)}catch(refreshError){console.error("Slot state refresh failed",refreshError)}
   msg(e.message||"تغییر جایگاه انجام نشد؛ وضعیت موتور دوباره بررسی شد.");
  }finally{
-  pendingSlots.delete(n);render();
+  lockedSlots.forEach(index=>pendingSlots.delete(index));render();
  }
 }
 function mixer2BaseURL(){
