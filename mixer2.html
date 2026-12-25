@@ -1278,13 +1278,13 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 <button class="template" data-layout="grid"><b>▦</b>چهار قاب<small>چیدمان شبکه‌ای</small></button><button class="template" data-layout="guests"><b>▦</b>چهار مهمان<small>چهار منبع مهمان بدون قاب مدرس</small></button>
 <button class="template" data-layout="pip"><b>▣</b>تصویر در تصویر<small>قاب کوچک روی محتوا</small></button></div></div></section>
 <aside class="side"><div class="card"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منبع را انتخاب کنید و سپس جایگاه مقصد را بزنید. برای آزادکردن جایگاه پر، بدون انتخاب منبع روی همان جایگاه کلیک کنید.</p></div>
-<div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"><button class="slot" data-slot="1">جایگاه ۱<br><small>خالی</small></button><button class="slot" data-slot="2">جایگاه ۲<br><small>خالی</small></button><button class="slot" data-slot="3">جایگاه ۳<br><small>خالی</small></button><button class="slot" data-slot="4">جایگاه ۴<br><small>خالی</small></button></div><p class="note">جایگاه صفر برای منبع اصلی/مدرس و جایگاه‌های ۱ تا ۴ برای منابع افزوده استفاده می‌شوند.</p></div>
+<div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"><button type="button" class="slot" data-slot="0">جایگاه ۰<br><small>خالی</small></button><button class="slot" data-slot="1">جایگاه ۱<br><small>خالی</small></button><button class="slot" data-slot="2">جایگاه ۲<br><small>خالی</small></button><button class="slot" data-slot="3">جایگاه ۳<br><small>خالی</small></button><button class="slot" data-slot="4">جایگاه ۴<br><small>خالی</small></button></div><p class="note">منبع را انتخاب کنید و جایگاه مقصد را بزنید. برای آزادسازی، انتخاب منبع را لغو کرده و جایگاه پر را بزنید.</p></div>
 <div class="card" id="m2LinksCard">
  <div class="head"><span>لینک‌های اتاق</span><span class="muted" id="m2LinkRoom">پس از ورود فعال می‌شود</span></div>
  <div class="m2-link-block">
   <label for="m2GuestLink">لینک دعوت مهمان</label>
   <div class="m2-link-actions"><input id="m2GuestLink" type="text" readonly placeholder="ابتدا وارد اتاق شوید"><button type="button" id="m2CopyGuest" disabled>کپی</button><a id="m2OpenGuest" class="m2-open-link disabled" aria-disabled="true" target="_blank" rel="noopener">بازکردن</a></div>
-  <label class="m2-check"><input type="checkbox" id="m2GuestBroadcast" checked> مهمان فقط تصویر/صدا ارسال کند (Broadcast)</label>
+  <label class="m2-check"><input type="checkbox" id="m2GuestBroadcast" checked> نمایش خروجی استودیو به مهمان (Layout)</label>
  </div>
  <div class="m2-link-block">
   <label for="m2SceneLink">لینک خروجی Scene برای OBS</label>
@@ -3227,6 +3227,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 						}
 					}
 					guestPositions[e.data.value] = e.data.streamID; // value is slot ID
+                    if(typeof window.mixer2RenderSources==="function") window.mixer2RenderSources();
 					if (updateOnSlotChange){
 						remoteActivate(false, lastLayoutRaw);
 					}
@@ -5469,19 +5470,27 @@ const $=s=>document.querySelector(s); const queryAll=s=>Array.from(document.quer
 let selected=null, activeLayout="teacher";
 const msg=t=>{let e=$("#m2Toast");e.textContent=t;e.classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove("show"),2200)};
 function sources(){return queryAll("#col2 .thing[id^='sid_'],#col1 .thing[id^='sid_']")}
+function slotOwner(n){return guestPositions[n+1]||null}
 function render(){
- let box=$("#m2Sources");if(!box)return;box.innerHTML="";
- let items=sources();if(!items.length){box.innerHTML='<div class="note">هنوز منبع تصویری دریافت نشده است.</div>';return}
- items.forEach(el=>{let id=el.dataset.sid||el.id.slice(4),b=document.createElement("button");b.className="source"+(selected===id?" active":"");b.innerHTML="";let strong=document.createElement("strong");strong.textContent=id;let small=document.createElement("small");small.textContent=el.classList.contains("disconnected")?"شناسه ثبت‌شده؛ اتصال تأیید نشده":"منبع دریافت‌شده از اتاق";b.append(strong,small);b.onclick=()=>{selected=id;render()};box.append(b)});
- queryAll("#m2Slots [data-slot]").forEach(b=>{let slot=b.dataset.slot,el=$('#col1 .thing[data-slot="'+slot+'"]');b.innerHTML="جایگاه "+slot+"<br><small>"+(el?(el.dataset.sid||el.textContent.trim()):"خالی")+"</small>"});
+ const box=$("#m2Sources");if(!box)return;
+ const items=sources();box.replaceChildren();
+ if(!items.length){const note=document.createElement("div");note.className="note";note.textContent="هنوز منبع تصویری دریافت نشده است.";box.append(note)}
+ if(selected&&!items.some(el=>(el.dataset.sid||el.id.slice(4))===selected))selected=null;
+ items.forEach(el=>{const id=el.dataset.sid||el.id.slice(4),b=document.createElement("button");b.className="source"+(selected===id?" active":"");b.textContent=id;b.onclick=()=>{selected=selected===id?null:id;render()};box.append(b)});
+ queryAll("#m2Slots [data-slot]").forEach(b=>{
+  const n=Number(b.dataset.slot),owner=slotOwner(n);
+  b.replaceChildren(document.createTextNode("جایگاه "+n));
+  const small=document.createElement("small");small.textContent=owner||"خالی";b.append(document.createElement("br"),small);
+  b.classList.toggle("active",!!owner);
+ });
 }
 function layout(type){
- let m={
+ const m={
  teacher:[{x:0,y:0,w:72,h:100,slot:0},{x:72,y:0,w:28,h:100,slot:1}],
  content:[{x:0,y:0,w:100,h:100,slot:1}],
  split:[{x:0,y:0,w:50,h:100,slot:0},{x:50,y:0,w:50,h:100,slot:1}],
  grid:[{x:0,y:0,w:50,h:50,slot:0},{x:50,y:0,w:50,h:50,slot:1},{x:0,y:50,w:50,h:50,slot:2},{x:50,y:50,w:50,h:50,slot:3}],
- guests:[{x:0,y:0,w:50,h:50,slot:1},{x:50,y:0,w:50,h:50,slot:2},{x:0,y:50,w:50,h:50,slot:3},{x:50,y:50,w:50,h:50,slot:4}],
+ guests:[{x:0,y:0,w:50,h:50,slot:0},{x:50,y:0,w:50,h:50,slot:1},{x:0,y:50,w:50,h:50,slot:2},{x:50,y:50,w:50,h:50,slot:3}],
  pip:[{x:0,y:0,w:100,h:100,slot:1},{x:70,y:70,w:28,h:28,z:2,slot:0}]
  };return m[type]||m.teacher;
 }
@@ -5489,30 +5498,22 @@ function apply(type){
  activeLayout=type;
  queryAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));
  try{
-  currentLayout=combinedLayout(layout(type));
-  remoteActivate({target:{}},JSON.stringify(layout(type)));
+  const raw=layout(type);
+  currentLayout=combinedLayout(raw);
+  remoteActivate({target:{}},JSON.stringify(raw));
   return true;
  }catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");return false;}
 }
 function assign(slot){
- const occupied=$('#col1 .thing[data-slot="'+slot+'"]');
- if(!selected){
-  if(!occupied){msg("برای تخصیص، ابتدا یک منبع را انتخاب کنید.");return}
-  try{
-   dropRemove({preventDefault(){},dataTransfer:{getData(){return occupied.id}},target:$("#col2")});
-   if(!apply(activeLayout)){throw new Error("Layout activation failed")}
-   render();msg("منبع از جایگاه "+slot+" آزاد شد و چیدمان به‌روزرسانی شد.");
-  }catch(e){console.error("Mixer2 slot release failed",e);msg("آزادسازی جایگاه ناموفق بود. Console را بررسی کنید.")}
-  return;
- }
- let item=$("#sid_"+CSS.escape(selected)),target=$('#col1 .empty[data-slot="'+slot+'"]');
- if(!item||!target){msg("منبع یا جایگاه در دسترس نیست؛ فهرست منابع را تازه‌سازی کنید.");return}
+ const n=Number(slot),owner=slotOwner(n);
+ if(!selected&&!owner){msg("ابتدا یک منبع را انتخاب کنید.");return}
+ const stream=selected||owner, value=selected?n+1:0;
  try{
-  drop({preventDefault(){},dataTransfer:{getData(){return item.id}},target});
-  if(!apply(activeLayout)){throw new Error("Layout activation failed")}
-  const assigned=selected;selected=null;render();
-  msg("منبع "+assigned+" به جایگاه "+slot+" اختصاص یافت و چیدمان به موتور ارسال شد.");
- }catch(e){console.error("Mixer2 slot assignment failed",e);msg("تخصیص یا اعمال چیدمان ناموفق بود. Console را بررسی کنید.");}
+  if(!iframe?.contentWindow)throw new Error("Engine unavailable");
+  iframe.contentWindow.postMessage({action:"setslot",target:stream,value},new URL(iframe.src,location.href).origin);
+  selected=null;
+  msg("درخواست تغییر جایگاه ارسال شد؛ وضعیت پس از پاسخ موتور به‌روز می‌شود.");
+ }catch(e){console.error(e);msg("ارسال درخواست تغییر جایگاه ناموفق بود.")}
 }
 function mixer2BaseURL(){
  const base=new URL("./",window.location.href);
@@ -5533,14 +5534,13 @@ async function mixer2BuildRoomLinks(){
  }
  const base=mixer2BaseURL(),room=encodeURIComponent(rid);
  let guest=base+"?room="+room;
- if($("#m2GuestBroadcast")?.checked)guest+="&broadcast";
- if(typeof password!=="undefined"&&password){
-  try{const hash=await generateHash(encodeURIComponent(String(password).trim())+salt,4);guest+="&hash="+encodeURIComponent(hash)}catch(e){console.error("Guest link password hash failed",e)}
- }
+ if($("#m2GuestBroadcast")?.checked)guest+="&layout"; else guest+="&broadcast";
  const mode=$("#m2SceneMode")?.value||"auto";
- let scene=base+(mode==="manual"?"?scene="+Math.max(1,Math.min(20,parseInt($("#m2SceneNumber")?.value,10)||1)):"?scene")+"&room="+room;
+ const num=mode==="manual"?Math.max(1,Math.min(20,parseInt($("#m2SceneNumber")?.value,10)||1)):0;
+ let scene=base+"?scene="+num+"&layout&remote&showlabels&room="+room;
  if(typeof password!=="undefined"&&password){
-  try{const hash=await generateHash(encodeURIComponent(String(password).trim())+salt,4);scene+="&hash="+encodeURIComponent(hash)}catch(e){console.error("Scene link password hash failed",e)}
+  const pass=encodeURIComponent(String(password).trim());
+  guest+="&password="+pass;scene+="&password="+pass;
  }
  if(guestInput)guestInput.value=guest;if(sceneInput)sceneInput.value=scene;
  if(roomLabel)roomLabel.textContent="اتاق: "+rid;
