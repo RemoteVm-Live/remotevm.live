@@ -3181,9 +3181,14 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 			if (!e.data || typeof e.data !== "object") { return; }
 			
 			if (e.data.streamIDs && typeof e.data.streamIDs === "object") {
-				streamIDs = Array.isArray(e.data.streamIDs) ? e.data.streamIDs.slice() : Object.keys(e.data.streamIDs);
-				updateList();
-				if (typeof window.mixer2RenderSources === "function") window.mixer2RenderSources();
+				const received = Array.isArray(e.data.streamIDs) ? e.data.streamIDs : Object.keys(e.data.streamIDs);
+				const next = Array.from(new Set(received.filter(id => typeof id === "string" && id.length > 0 && id !== "undefined" && id !== "false")));
+				const changed = JSON.stringify(streamIDs) !== JSON.stringify(next);
+				streamIDs = next;
+				if (changed) {
+					updateList();
+					if (typeof window.mixer2RenderSources === "function") window.mixer2RenderSources();
+				}
 			}
 			
 			if ("gotChat" in e.data){
@@ -5583,7 +5588,21 @@ async function mixer2CopyLink(inputId){
   msg("لینک کپی شد.");
  }catch(e){console.error("Clipboard copy failed",e);msg("کپی خودکار انجام نشد؛ لینک را دستی انتخاب و کپی کنید.")}
 }
-function engineReady(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint)hint.classList.add("off");if(status)status.textContent="موتور تصویری آماده است";setTimeout(refresh,250);setTimeout(refresh,1200)}
+let sourcePoll=null;
+function requestSources(){
+ if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)return;
+ try{
+  const origin=new URL(iframe.src,location.href).origin;
+  iframe.contentWindow.postMessage({getStreamIDs:true,cib:Date.now()},origin);
+ }catch(e){console.error("Source refresh failed",e)}
+}
+function engineReady(){
+ let hint=$("#m2Hint"),status=$("#m2Status");
+ if(hint)hint.classList.add("off");
+ if(status)status.textContent="موتور تصویری آماده است";
+ requestSources();
+ if(sourcePoll===null)sourcePoll=setInterval(requestSources,2500);
+}
 function engineFailed(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hint.textContent="بارگذاری موتور تصویری ناموفق بود. اتصال و مسیر index.html را بررسی کنید.";hint.classList.remove("off")}if(status)status.textContent="خطا در بارگذاری موتور"}
 function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");mixer2BuildRoomLinks();render()}
 window.mixer2Activate=activate;window.mixer2EngineLoaded=engineReady;window.mixer2EngineFailed=engineFailed;window.mixer2RenderSources=render;
@@ -5593,7 +5612,7 @@ $("#m2CopyGuest").addEventListener("click",()=>mixer2CopyLink("#m2GuestLink"));
 $("#m2CopyScene").addEventListener("click",()=>mixer2CopyLink("#m2SceneLink"));
 queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
-function refresh(){if(typeof iframe!=="undefined"&&iframe&&iframe.contentWindow){let origin=new URL(iframe.src,location.href).origin;iframe.contentWindow.postMessage({getStreamIDs:true,cib:Date.now()},origin);msg("درخواست تازه‌سازی منابع ارسال شد.")}}
+function refresh(){requestSources();msg("درخواست تازه‌سازی منابع ارسال شد.")}
 $("#m2Refresh").onclick=refresh;$("#m2Refresh2").onclick=refresh;
 $("#m2Director").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:false,layout:currentLayout},new URL(iframe.src,location.href).origin)};
 $("#m2Preview").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:true,layout:currentLayout},new URL(iframe.src,location.href).origin)};
