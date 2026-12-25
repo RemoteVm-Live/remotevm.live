@@ -2883,7 +2883,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		}
 		var passthrough = new URLSearchParams();
 		urlParams.forEach(function(value, key){
-			if (!["room","r","dir","director","password","pass","pw","p"].includes(key.toLowerCase())) passthrough.set(key,value);
+			if (!["room","r","dir","director","password","pass","pw","p","api","osc","slotmode","novice","b64css"].includes(key.toLowerCase())) passthrough.set(key,value);
 		});
 		var extraQuery = passthrough.toString();
 		if (extraQuery) iframesrc += "&" + extraQuery;
@@ -5438,7 +5438,7 @@ function layout(type){
  pip:[{x:0,y:0,w:100,h:100,slot:1},{x:70,y:70,w:28,h:28,z:2,slot:0}]
  };return m[type]||m.teacher;
 }
-function apply(type){activeLayout=type;queryAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));try{remoteActivate({target:{}},JSON.stringify(layout(type)));msg("چیدمان انتخاب‌شده به موتور ارسال شد.");}catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");}}
+function apply(type){activeLayout=type;queryAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));try{currentLayout=combinedLayout(layout(type));remoteActivate({target:{}},JSON.stringify(layout(type)));msg("چیدمان انتخاب‌شده به موتور ارسال شد.");}catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");}}
 function assign(slot){if(!selected){msg("ابتدا یک منبع انتخاب کنید.");return}let item=$("#sid_"+CSS.escape(selected)),target=$('#col1 .empty[data-slot="'+slot+'"]');if(!item||!target){msg("منبع یا جایگاه در دسترس نیست.");return}try{drop({preventDefault(){},dataTransfer:{getData(){return item.id}},target});render();msg("منبع به جایگاه "+slot+" اختصاص یافت.");}catch(e){console.error(e);msg("تخصیص منبع ناموفق بود.")}}
 function activate(){let shell=$("#mixer2");shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){$("#m2Hint").classList.add("off");$("#m2Status").textContent="موتور تصویری بارگذاری شد";}$("#m2Room").textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");render()}
 const mo=new MutationObserver(()=>{if(typeof iframe!=="undefined"&&iframe)activate()});mo.observe(document.body,{childList:true,subtree:true});
