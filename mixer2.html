@@ -3226,7 +3226,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 							delete guestPositions[i];
 						}
 					}
-					guestPositions[e.data.value] = e.data.streamID; // value is slot ID
+					if (Number(e.data.value)>0 && e.data.streamID) guestPositions[e.data.value] = e.data.streamID; // value is slot ID
                     if(typeof window.mixer2RenderSources==="function") window.mixer2RenderSources();
 					if (updateOnSlotChange){
 						remoteActivate(false, lastLayoutRaw);
@@ -4512,7 +4512,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		
 		if (fake){return;}
 		
-		if (event.target && event.target.obsSceneName && syncOBS){
+		if (event && event.target && event.target.obsSceneName && syncOBS){
 			var obsCommand = {"action": "setCurrentScene", "value": event.target.obsSceneName};
 			log({"scene":"0", "layout":combined, "obsCommand": obsCommand});
 			iframe.contentWindow.postMessage({"scene":"0", "layout":combined, "obsCommand": obsCommand}, new URL(iframe.src, location.href).origin);
@@ -5490,7 +5490,7 @@ function layout(type){
  content:[{x:0,y:0,w:100,h:100,slot:1}],
  split:[{x:0,y:0,w:50,h:100,slot:0},{x:50,y:0,w:50,h:100,slot:1}],
  grid:[{x:0,y:0,w:50,h:50,slot:0},{x:50,y:0,w:50,h:50,slot:1},{x:0,y:50,w:50,h:50,slot:2},{x:50,y:50,w:50,h:50,slot:3}],
- guests:[{x:0,y:0,w:50,h:50,slot:0},{x:50,y:0,w:50,h:50,slot:1},{x:0,y:50,w:50,h:50,slot:2},{x:50,y:50,w:50,h:50,slot:3}],
+ guests:[{x:0,y:0,w:50,h:50,slot:1},{x:50,y:0,w:50,h:50,slot:2},{x:0,y:50,w:50,h:50,slot:3},{x:50,y:50,w:50,h:50,slot:4}],
  pip:[{x:0,y:0,w:100,h:100,slot:1},{x:70,y:70,w:28,h:28,z:2,slot:0}]
  };return m[type]||m.teacher;
 }
