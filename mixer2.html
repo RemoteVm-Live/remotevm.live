@@ -3304,8 +3304,9 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 				streamIDs = merged;
 				if (changed) {
 					updateList();
-					if (typeof window.mixer2RenderSources === "function") window.mixer2RenderSources();
 				}
+				// Re-render even when stream IDs are unchanged: slot state may have changed.
+				if (typeof window.mixer2RenderSources === "function") window.mixer2RenderSources();
 			}
 			
 			if ("gotChat" in e.data){
@@ -5611,6 +5612,74 @@ function setSidebarCollapsed(collapsed,persist=true){const shell=$("#mixer2"),bu
 function openSidebarFor(target){setSidebarCollapsed(false);queryAll(".m2-rail-button").forEach(button=>button.setAttribute("aria-current",String(button.dataset.sidebarTarget===target)));requestAnimationFrame(()=>{const card=$("#"+target);if(card)card.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"})});}
 function initSidebar(){const collapse=$("#m2SidebarCollapse");if(collapse)collapse.addEventListener("click",()=>setSidebarCollapsed(!$("#mixer2").classList.contains("sidebar-collapsed")));queryAll(".m2-rail-button").forEach(button=>button.addEventListener("click",()=>openSidebarFor(button.dataset.sidebarTarget)));let state="open";try{state=localStorage.getItem(sidebarKey)||"open"}catch(e){}setSidebarCollapsed(state==="closed",false);updateSidebarTooltips();}
 function slotOwner(n){return guestPositions[n+1]||null}
+const pendingSlots=new Set();
+const pendingCallbacks=new Map();
+let callbackSequence=0;
+function engineOrigin(){
+ if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)throw new Error("موتور تصویری در دسترس نیست.");
+ return new URL(iframe.src,location.href).origin;
+}
+function nextCallbackId(prefix){
+ callbackSequence+=1;
+ return "m2-"+prefix+"-"+Date.now()+"-"+callbackSequence;
+}
+function sendEngineAction(action,target,value,timeout=3500){
+ return new Promise((resolve,reject)=>{
+  let origin;
+  try{origin=engineOrigin()}catch(e){reject(e);return}
+  const cib=nextCallbackId(action);
+  const timer=setTimeout(()=>{pendingCallbacks.delete(cib);reject(new Error("پاسخ موتور برای فرمان "+action+" دریافت نشد."))},timeout);
+  pendingCallbacks.set(cib,{kind:"command",resolve,reject,timer,action});
+  try{iframe.contentWindow.postMessage({action,target:String(target),value,cib},origin)}
+  catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
+ });
+}
+function requestGuestList(timeout=3000){
+ return new Promise((resolve,reject)=>{
+  let origin;
+  try{origin=engineOrigin()}catch(e){reject(e);return}
+  const cib=nextCallbackId("guest-list");
+  const timer=setTimeout(()=>{pendingCallbacks.delete(cib);reject(new Error("فهرست جایگاه‌ها از موتور دریافت نشد."))},timeout);
+  pendingCallbacks.set(cib,{kind:"guestList",resolve,reject,timer});
+  try{iframe.contentWindow.postMessage({getGuestList:true,cib},origin)}
+  catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
+ });
+}
+function syncGuestPositions(guestList){
+ if(!guestList||typeof guestList!=="object"||Array.isArray(guestList))return false;
+ const next={};
+ Object.entries(guestList).forEach(([slot,guest])=>{
+  const n=Number(slot),stream=typeof guest==="string"?guest:guest&&guest.streamID;
+  if(Number.isInteger(n)&&n>=1&&n<=5&&typeof stream==="string"&&stream.length)next[n]=stream;
+ });
+ Object.keys(guestPositions).forEach(key=>delete guestPositions[key]);
+ Object.assign(guestPositions,next);
+ render();
+ return true;
+}
+function handleAdapterMessage(e){
+ if(typeof iframe==="undefined"||e.source!==iframe.contentWindow||!e.data||typeof e.data!=="object")return;
+ const data=e.data;
+ if(data.guestList&&typeof data.guestList==="object"){
+  syncGuestPositions(data.guestList);
+  if(data.cib&&pendingCallbacks.has(data.cib)){
+   const pending=pendingCallbacks.get(data.cib);
+   if(pending.kind==="guestList"){
+    clearTimeout(pending.timer);pendingCallbacks.delete(data.cib);pending.resolve(data.guestList);
+   }
+  }
+  return;
+ }
+ if(data.cib&&pendingCallbacks.has(data.cib)){
+  const pending=pendingCallbacks.get(data.cib);
+  if(pending.kind==="command"){
+   clearTimeout(pending.timer);pendingCallbacks.delete(data.cib);
+   if(data.error===true||data.result===false)pending.reject(new Error(data.message||("موتور فرمان "+pending.action+" را نپذیرفت.")));
+   else pending.resolve(data);
+  }
+ }
+}
+window.addEventListener("message",handleAdapterMessage);
 function render(){
  const box=$("#m2Sources"),slots=$("#m2Slots");if(!box||!slots)return;
  const items=sources();box.replaceChildren();slots.replaceChildren();
@@ -5619,18 +5688,18 @@ function render(){
   const label=document.createElement("span");label.className="source";label.textContent=id;box.append(label);
  });
  for(let n=0;n<=4;n++){
-  const owner=slotOwner(n),card=document.createElement("div");card.className="m2-slot-card"+(owner?" occupied":"");
+  const owner=slotOwner(n),busy=pendingSlots.has(n),card=document.createElement("div");card.className="m2-slot-card"+(owner?" occupied":"");
   const title=document.createElement("span");title.className="m2-slot-title";title.textContent=n===0?"جایگاه مدرس (۰)":"جایگاه "+n;
   const pick=document.createElement("select");pick.className="m2-slot-select";pick.setAttribute("aria-label","انتخاب منبع جایگاه "+n);
-  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="انتخاب منبع";placeholder.disabled=true;pick.append(placeholder);
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=owner?"منبع انتخاب‌شده":"انتخاب منبع";placeholder.disabled=!!owner;pick.append(placeholder);
   const choices=owner&&!items.includes(String(owner))?[...items,String(owner)]:items;
   choices.forEach(id=>{const option=document.createElement("option");option.value=id;option.textContent=id;pick.append(option)});
   pick.value=owner?String(owner):"";
-  pick.disabled=!choices.length;
+  pick.disabled=busy;
   pick.onchange=()=>{if(pick.value)assign(n,pick.value)};
   card.append(title,pick);
   if(owner){
-   const clear=document.createElement("button");clear.type="button";clear.className="m2-slot-clear";clear.title="آزادسازی جایگاه";clear.setAttribute("aria-label","آزادسازی جایگاه "+n);
+   const clear=document.createElement("button");clear.type="button";clear.className="m2-slot-clear";clear.title="آزادسازی جایگاه";clear.setAttribute("aria-label","آزادسازی جایگاه "+n);clear.disabled=busy;
    clear.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
    clear.onclick=()=>assign(n,null);card.append(clear);
   }
@@ -5658,25 +5727,48 @@ function apply(type){
   return true;
  }catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");return false;}
 }
-function assign(slot,stream){
+async function assign(slot,stream){
  const n=Number(slot),key=n+1;
- if(!Number.isInteger(n)||n<0||n>4)return;
- if(stream&&!sources().includes(stream)){msg("منبع دیگر در دسترس نیست؛ تازه‌سازی کنید.");refresh();return}
- const previous=slotOwner(n);
- if(stream){
-  for(const k of Object.keys(guestPositions))if(guestPositions[k]===stream)delete guestPositions[k];
-  guestPositions[key]=stream;
- }else{delete guestPositions[key]}
- const nodes=queryAll("#col1 .thing,#col2 .thing");
- const thing=stream?nodes.find(el=>el.dataset.sid===stream):nodes.find(el=>el.dataset.sid===previous);
- const displaced=stream&&previous&&previous!==stream?nodes.find(el=>el.dataset.sid===previous):null;
- if(displaced){delete displaced.dataset.slot;$("#col2").append(displaced)}
- if(thing){delete thing.dataset.slot;if(stream){thing.dataset.slot=String(key);$("#col1").append(thing)}else{$("#col2").append(thing)}}
- for(const el of queryAll("#col1 .empty[data-slot]")){
-  const used=!!guestPositions[el.dataset.slot];el.classList.toggle("hidden",used);el.style.display=used?"none":"";
+ if(!Number.isInteger(n)||n<0||n>4||pendingSlots.has(n))return;
+ const selected=stream?String(stream):null;
+ const destinationOwner=slotOwner(n);
+ if(!selected&&!destinationOwner)return;
+ if(selected===destinationOwner)return;
+ if(selected&&!sources().includes(selected)){msg("منبع دیگر در دسترس نیست؛ فهرست منابع را تازه‌سازی کنید.");refresh();return}
+ const sourceSlot=selected?Object.keys(guestPositions).find(k=>guestPositions[k]===selected):null;
+ let displacedCleared=false;
+ pendingSlots.add(n);render();
+ try{
+  if(!selected){
+   await sendEngineAction("setslot",destinationOwner,0);
+  }else{
+   if(destinationOwner&&destinationOwner!==selected){
+    await sendEngineAction("setslot",destinationOwner,0);
+    displacedCleared=true;
+   }
+   await sendEngineAction("setslot",selected,key);
+  }
+  const snapshot=await requestGuestList();
+  if(selected&&guestPositions[key]!==selected)throw new Error("موتور فرمان را تأیید کرد، اما تخصیص جدید در فهرست جایگاه‌ها تأیید نشد.");
+  if(!selected&&guestPositions[key])throw new Error("موتور جایگاه را هنوز آزادشده گزارش نکرده است.");
+  if(displacedCleared&&sourceSlot&&guestPositions[sourceSlot]===selected){
+   throw new Error("وضعیت جابه‌جایی منابع با پاسخ موتور هم‌خوانی ندارد.");
+  }
+  if(apply(activeLayout))msg(selected?"تخصیص منبع تأیید شد.":"جایگاه با موفقیت آزاد شد؛ منبع در اتاق باقی ماند.");
+ }catch(e){
+  console.error("Mixer2 slot operation failed",e);
+  if(displacedCleared&&destinationOwner){
+   try{
+    const latest=await requestGuestList(1800);
+    const occupied=Object.values(guestPositions).includes(destinationOwner);
+    if(!occupied)await sendEngineAction("setslot",destinationOwner,key,2200);
+   }catch(rollbackError){console.error("Slot rollback failed",rollbackError)}
+  }
+  try{await requestGuestList(1800)}catch(refreshError){console.error("Slot state refresh failed",refreshError)}
+  msg(e.message||"تغییر جایگاه انجام نشد؛ وضعیت موتور دوباره بررسی شد.");
+ }finally{
+  pendingSlots.delete(n);render();
  }
- render();
- if(apply(activeLayout))msg(stream?"منبع به جایگاه تخصیص یافت.":"جایگاه آزاد شد؛ منبع در فهرست باقی می‌ماند.");
 }
 function mixer2BaseURL(){
  const base=new URL("./",window.location.href);
@@ -5721,7 +5813,8 @@ function requestSources(){
  if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)return;
  try{
   const origin=new URL(iframe.src,location.href).origin;
-  iframe.contentWindow.postMessage({getStreamIDs:true,cib:Date.now()},origin);
+  iframe.contentWindow.postMessage({getStreamIDs:true,cib:nextCallbackId("stream-ids")},origin);
+  requestGuestList().catch(e=>console.warn("Guest list refresh failed",e));
  }catch(e){console.error("Source refresh failed",e)}
 }
 function engineReady(){
@@ -5729,7 +5822,7 @@ function engineReady(){
  if(hint)hint.classList.add("off");
  if(status)status.textContent="موتور تصویری آماده است";updateSidebarTooltips();
  requestSources();
- if(sourcePoll===null)sourcePoll=setInterval(requestSources,2500);
+ if(sourcePoll===null)sourcePoll=setInterval(requestSources,5000);
 }
 function engineFailed(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hint.textContent="بارگذاری موتور تصویری ناموفق بود. اتصال و مسیر index.html را بررسی کنید.";hint.classList.remove("off")}if(status)status.textContent="خطا در بارگذاری موتور"}
 function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");mixer2BuildRoomLinks();render()}
