@@ -1277,7 +1277,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 <button class="template" data-layout="split"><b>◫</b>دو قاب کنار هم<small>تقسیم مساوی تصویر</small></button>
 <button class="template" data-layout="grid"><b>▦</b>چهار قاب<small>چیدمان شبکه‌ای</small></button><button class="template" data-layout="guests"><b>▦</b>چهار مهمان<small>چهار منبع مهمان بدون قاب مدرس</small></button>
 <button class="template" data-layout="pip"><b>▣</b>تصویر در تصویر<small>قاب کوچک روی محتوا</small></button></div></div></section>
-<aside class="side"><div class="card"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منبع را انتخاب کنید و سپس جایگاه مقصد را بزنید. نقش منابع به‌صورت خودکار حدس زده نمی‌شود.</p></div>
+<aside class="side"><div class="card"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منبع را انتخاب کنید و سپس جایگاه مقصد را بزنید. برای آزادکردن جایگاه پر، بدون انتخاب منبع روی همان جایگاه کلیک کنید.</p></div>
 <div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"><button class="slot" data-slot="1">جایگاه ۱<br><small>خالی</small></button><button class="slot" data-slot="2">جایگاه ۲<br><small>خالی</small></button><button class="slot" data-slot="3">جایگاه ۳<br><small>خالی</small></button><button class="slot" data-slot="4">جایگاه ۴<br><small>خالی</small></button></div><p class="note">جایگاه صفر برای منبع اصلی/مدرس و جایگاه‌های ۱ تا ۴ برای منابع افزوده استفاده می‌شوند.</p></div>
 <div class="card" id="m2LinksCard">
  <div class="head"><span>لینک‌های اتاق</span><span class="muted" id="m2LinkRoom">پس از ورود فعال می‌شود</span></div>
@@ -5495,7 +5495,16 @@ function apply(type){
  }catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");return false;}
 }
 function assign(slot){
- if(!selected){msg("ابتدا یک منبع را از فهرست انتخاب کنید.");return}
+ const occupied=$('#col1 .thing[data-slot="'+slot+'"]');
+ if(!selected){
+  if(!occupied){msg("برای تخصیص، ابتدا یک منبع را انتخاب کنید.");return}
+  try{
+   dropRemove({preventDefault(){},dataTransfer:{getData(){return occupied.id}},target:$("#col2")});
+   if(!apply(activeLayout)){throw new Error("Layout activation failed")}
+   render();msg("منبع از جایگاه "+slot+" آزاد شد و چیدمان به‌روزرسانی شد.");
+  }catch(e){console.error("Mixer2 slot release failed",e);msg("آزادسازی جایگاه ناموفق بود. Console را بررسی کنید.")}
+  return;
+ }
  let item=$("#sid_"+CSS.escape(selected)),target=$('#col1 .empty[data-slot="'+slot+'"]');
  if(!item||!target){msg("منبع یا جایگاه در دسترس نیست؛ فهرست منابع را تازه‌سازی کنید.");return}
  try{
