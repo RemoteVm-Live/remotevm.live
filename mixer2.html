@@ -5751,7 +5751,7 @@ async function assign(slot,stream){
    }
    await sendEngineAction("setslot",selected,key);
   }
-  const snapshot=await requestGuestList();
+  await requestGuestList();
   if(selected&&guestPositions[key]!==selected)throw new Error("موتور فرمان را تأیید کرد، اما تخصیص جدید در فهرست جایگاه‌ها تأیید نشد.");
   if(!selected&&guestPositions[key])throw new Error("موتور جایگاه را هنوز آزادشده گزارش نکرده است.");
   if(displacedCleared&&sourceSlot&&guestPositions[sourceSlot]===selected){
@@ -5762,7 +5762,7 @@ async function assign(slot,stream){
   console.error("Mixer2 slot operation failed",e);
   if(displacedCleared&&destinationOwner){
    try{
-    const latest=await requestGuestList(1800);
+    await requestGuestList(1800);
     const destinationStillOccupied=!!guestPositions[key];
     const ownerAlreadyRestored=Object.values(guestPositions).includes(destinationOwner);
     if(!destinationStillOccupied&&!ownerAlreadyRestored)await sendEngineAction("setslot",destinationOwner,key,2200);
