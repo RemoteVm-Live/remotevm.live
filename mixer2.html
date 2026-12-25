@@ -5837,6 +5837,10 @@ function activeLayoutSlots(type){
  };
  return Array.from(new Set(definitions[type]||definitions.teacher)).filter(n=>n>=0&&n<=4);
 }
+function slotRole(type,index){
+ const roles={teacher:{0:"مدرس",1:"محتوا / مهمان"},content:{1:"محتوای آموزشی"},split:{0:"منبع اصلی",1:"منبع دوم"},grid:{0:"قاب ۱",1:"قاب ۲",2:"قاب ۳",3:"قاب ۴"},guests:{1:"مهمان ۱",2:"مهمان ۲",3:"مهمان ۳",4:"مهمان ۴"},pip:{0:"تصویر کوچک",1:"محتوای اصلی"}};
+ return roles[type]?.[index]||"منبع";
+}
 function createButton(label,className,onClick,disabled=false){
  const button=document.createElement("button");button.type="button";button.className=className;button.textContent=label;button.disabled=disabled;button.addEventListener("click",onClick);return button;
 }
@@ -5896,7 +5900,7 @@ function render(){
    else if(from!=="")moveSlot(Number(from),index);
   });
   const heading=document.createElement("div");heading.className="m2-slot-heading";
-  const title=document.createElement("strong");title.textContent="جایگاه "+engineSlot;
+  const title=document.createElement("strong");title.textContent="جایگاه "+engineSlot+" · "+slotRole(activeLayout,index);
   const state=document.createElement("span");state.className="m2-slot-state";state.textContent=busy?"در حال تغییر":owner?"اشغال‌شده":"آزاد";
   heading.append(title,state);
   const body=document.createElement("div");body.className="m2-slot-body";
@@ -6067,12 +6071,13 @@ async function refreshResources(options={}){
   const success=streams.status==="fulfilled"||guests.status==="fulfilled";
   resourceState.engine=success?"ready":"error";
   resourceState.lastSync=success?Date.now():resourceState.lastSync;
-  resourceState.lastError=success?null:[streams.reason?.message,guests.reason?.message].filter(Boolean).join(" | ");
+  resourceState.lastError=success?(!resourceState.slotSnapshotValid?"وضعیت تخصیص جایگاه‌ها هنوز از موتور تأیید نشده است.":null):[streams.reason?.message,guests.reason?.message].filter(Boolean).join(" | ");
   const status=$("#m2Status");
-  if(status)status.textContent=success?"اتصال برقرار · "+resourceState.sourceIDs.length+" منبع": "خطا در همگام‌سازی منابع";
+  if(status)status.textContent=!success?"خطا در همگام‌سازی منابع":resourceState.slotSnapshotValid?"اتصال برقرار · "+resourceState.sourceIDs.length+" منبع":"منابع دریافت شد · انتظار تأیید جایگاه‌ها";
   render();
   if(!options.quiet){
-   if(success)msg(streams.status==="fulfilled"&&guests.status==="fulfilled"?"فهرست منابع و جایگاه‌ها به‌روز شد.":"اطلاعات موتور به‌صورت ناقص دریافت شد؛ وضعیت جایگاه‌ها را بررسی کنید.");
+   if(success&&resourceState.slotSnapshotValid)msg(streams.status==="fulfilled"&&guests.status==="fulfilled"?"فهرست منابع و جایگاه‌ها به‌روز شد.":"اطلاعات موتور به‌صورت ناقص دریافت شد؛ وضعیت جایگاه‌ها بررسی شد.");
+   else if(success)msg("منابع دریافت شدند، اما وضعیت Slotها هنوز از موتور تأیید نشده است.");
    else msg("دریافت اطلاعات از موتور ناموفق بود.");
   }
   return {success,slotSnapshotValid:resourceState.slotSnapshotValid,streams,guests};
