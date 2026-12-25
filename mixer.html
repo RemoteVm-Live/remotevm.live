@@ -1,20 +1,20 @@
 <html>
 <head>
 	<title>Mixer app</title>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 	<meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
 	<script src="./thirdparty/aes.js"></script>
 	<script src="./thirdparty/jquery/jquery-3.6.0.js?asdf"></script>
     <script src="./thirdparty/jquery/jquery-ui.js"></script>
 	<link rel="stylesheet" href="./thirdparty/jquery/jquery-ui.css">
+	<meta name="theme-color" content="#111820" />
+	<link rel="stylesheet" href="./mixer-studio.css?v=20261225">
 	<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
 	<link rel="icon" type="image/png" sizes="32x32" href="./media/favicon-32x32.png" />
 	<link rel="icon" type="image/png" sizes="16x16" href="./media/favicon-16x16.png" />
 	<link rel="icon" href="./media/favicon.ico" />
 	<link itemprop="thumbnailUrl" href="./media/vdoNinja_logo_full.png" />
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;400;700&display=swap" rel="stylesheet">
+	
 	
 	<style>
 	:root{
@@ -1668,6 +1668,38 @@
 				this.disabled = true;
 				this.onclick = null;
 			}
+			if (!roomname || roomname !== rid){
+				var scopedSession = getStorage("savedSession:" + rid);
+				var lastSavedRoomForSession = getStorage("savedRoom");
+				if (!scopedSession && lastSavedRoomForSession && lastSavedRoomForSession.roomname === rid){
+					scopedSession = getStorage("savedSession");
+					if (scopedSession){ setStorage("savedSession:" + rid, scopedSession); }
+				}
+				if (scopedSession){
+					try { savedSession = JSON.parse(scopedSession); }
+					catch (sessionParseError){ savedSession = JSON.parse(JSON.stringify(initialLayouts)); }
+					if (savedSession.settings){ applySettings(); }
+				} else {
+					savedSession = JSON.parse(JSON.stringify(initialLayouts));
+					updateOnSlotChange = true;
+					assignSlotToGuest = true;
+					toggleLabel = false;
+					toggleBroadcast = false;
+					toggleEchoInvite = false;
+					toggleDenoiseInvite = false;
+					toggleAutogainInvite = false;
+					obfuscateInvites = false;
+					additionalParams = "";
+					syncOBS = false;
+					remoteSyncOBS = false;
+					showDirector = true;
+					aspectRatio = 16/9.0;
+					pixelDensity = 720;
+					absolutePixel = false;
+					advancedMode = false;
+				}
+				savedSessionStorageKey = "savedSession:" + rid;
+			}
 			roomname = rid;
 			loadIframe();
 			document.getElementById("welcomeWindow").classList.add("fadeout");
@@ -2402,13 +2434,20 @@
 		}
 	}
 	
-	var savedSession = getStorage("savedSession");
-	
+	var savedSessionStorageKey = roomname ? ("savedSession:" + roomname) : "savedSession";
+	var savedSession = roomname ? getStorage(savedSessionStorageKey) : "";
+	if (!savedSession && roomname){
+		var previousRoomForMigration = getStorage("savedRoom");
+		if (previousRoomForMigration && previousRoomForMigration.roomname === roomname){
+			savedSession = getStorage("savedSession");
+			if (savedSession){ setStorage(savedSessionStorageKey, savedSession); }
+		}
+	}
 	if (savedSession){
 		savedSession = JSON.parse(savedSession);
 		applySettings();
 	} else {
-		savedSession = initialLayouts;
+		savedSession = JSON.parse(JSON.stringify(initialLayouts));
 	}
 	
 	if (urlParams.has("hidedirector")){
@@ -5192,7 +5231,9 @@ function settings() {
 				errorlog(e);
 			}
 		}
-		setStorage("savedSession", JSON.stringify(savedSession));
+		savedSession.studioVersion = 2;
+		savedSession.studioRoom = roomname || "";
+		setStorage(savedSessionStorageKey || "savedSession", JSON.stringify(savedSession));
 		
 		if (iframe){
 			if (remoteSyncOBS){
@@ -5334,5 +5375,6 @@ function settings() {
 		document.getElementById("welcomeWindow").style.display = "block";
 	}
 </script>
+<script src="./mixer-studio.js?v=20261225"></script>
 </body>
 </html>
