@@ -457,8 +457,13 @@ body {
   }
 }
 @media (max-width:420px) {
-  .ms-brand-copy strong {font-size:10px}
-  .ms-header-actions .ms-icon-button {width:39px;min-width:39px}
+  .ms-header {gap:4px;padding-inline:6px}
+  .ms-brand {gap:6px}
+  .ms-brand-mark {width:28px;height:28px;flex-basis:28px}
+  .ms-brand-copy strong {max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+  .ms-header-actions {gap:2px;flex:0 0 auto}
+  .ms-header-actions .ms-icon-button {width:34px;min-width:34px;min-height:38px;padding:0}
+  .ms-header-actions .ms-icon-button svg {width:15px;height:15px;flex-basis:15px}
   .ms-stage-topline {inset:8px 8px auto}
   .ms-stage-chip {font-size:8px}
   .ms-stage-hint {inset-inline:9px;bottom:8px;font-size:8px}

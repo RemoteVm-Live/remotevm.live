@@ -430,9 +430,9 @@
   function toggleChat(force) {
     var panel = id("chatModule");
     if (!panel) return;
-    var open = typeof force === "boolean" ? force : (panel.classList.contains("hidden") || panel.classList.contains("fadeout"));
+    var open = typeof force === "boolean" ? force : panel.classList.contains("hidden");
     if (open) panel.classList.remove("hidden","fadeout");
-    else panel.classList.add("fadeout");
+    else panel.classList.add("hidden");
   }
   window.toggleChat = toggleChat;
 
@@ -561,6 +561,8 @@
   translationObserver.observe(app,{childList:true,subtree:true});
 
   function initialize() {
+    var chatPanel = id("chatModule");
+    if (chatPanel) chatPanel.classList.add("hidden");
     translateRoot(app);
     updateCounts();
     decorateScenes();
