@@ -5422,7 +5422,7 @@ function settings() {
 const $=s=>document.querySelector(s); const queryAll=s=>Array.from(document.querySelectorAll(s));
 let selected=null, activeLayout="teacher";
 const msg=t=>{let e=$("#m2Toast");e.textContent=t;e.classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove("show"),2200)};
-function sources(){return $("#col2 .thing[id^='sid_'],#col1 .thing[id^='sid_']")}
+function sources(){return queryAll("#col2 .thing[id^='sid_'],#col1 .thing[id^='sid_']")}
 function render(){
  let box=$("#m2Sources");if(!box)return;box.innerHTML="";
  let items=sources();if(!items.length){box.innerHTML='<div class="note">هنوز منبع تصویری دریافت نشده است.</div>';return}
