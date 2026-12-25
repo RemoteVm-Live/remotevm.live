@@ -5419,15 +5419,15 @@ function settings() {
 <script id="mixer2-adapter">
 (function(){
 "use strict";
-const $=s=>document.querySelector(s); const all=s=>Array.from(document.querySelectorAll(s));
+const $=s=>document.querySelector(s); const queryAll=s=>Array.from(document.querySelectorAll(s));
 let selected=null, activeLayout="teacher";
 const msg=t=>{let e=$("#m2Toast");e.textContent=t;e.classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove("show"),2200)};
 function sources(){return $("#col2 .thing[id^='sid_'],#col1 .thing[id^='sid_']")}
 function render(){
  let box=$("#m2Sources");if(!box)return;box.innerHTML="";
- let all=sources();if(!all.length){box.innerHTML='<div class="note">هنوز منبع تصویری دریافت نشده است.</div>';return}
- all.forEach(el=>{let id=el.dataset.sid||el.id.slice(4),b=document.createElement("button");b.className="source"+(selected===id?" active":"");b.innerHTML="";let strong=document.createElement("strong");strong.textContent=id;let small=document.createElement("small");small.textContent=el.classList.contains("disconnected")?"شناسه ثبت‌شده؛ اتصال تأیید نشده":"منبع دریافت‌شده از اتاق";b.append(strong,small);b.onclick=()=>{selected=id;render()};box.append(b)});
- all("#m2Slots [data-slot]").forEach(b=>{let slot=b.dataset.slot,el=$('#col1 .thing[data-slot="'+slot+'"]');b.innerHTML="جایگاه "+slot+"<br><small>"+(el?(el.dataset.sid||el.textContent.trim()):"خالی")+"</small>"});
+ let items=sources();if(!items.length){box.innerHTML='<div class="note">هنوز منبع تصویری دریافت نشده است.</div>';return}
+ items.forEach(el=>{let id=el.dataset.sid||el.id.slice(4),b=document.createElement("button");b.className="source"+(selected===id?" active":"");b.innerHTML="";let strong=document.createElement("strong");strong.textContent=id;let small=document.createElement("small");small.textContent=el.classList.contains("disconnected")?"شناسه ثبت‌شده؛ اتصال تأیید نشده":"منبع دریافت‌شده از اتاق";b.append(strong,small);b.onclick=()=>{selected=id;render()};box.append(b)});
+ queryAll("#m2Slots [data-slot]").forEach(b=>{let slot=b.dataset.slot,el=$('#col1 .thing[data-slot="'+slot+'"]');b.innerHTML="جایگاه "+slot+"<br><small>"+(el?(el.dataset.sid||el.textContent.trim()):"خالی")+"</small>"});
 }
 function layout(type){
  let m={
@@ -5438,12 +5438,12 @@ function layout(type){
  pip:[{x:0,y:0,w:100,h:100,slot:1},{x:70,y:70,w:28,h:28,z:2,slot:0}]
  };return m[type]||m.teacher;
 }
-function apply(type){activeLayout=type;all("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));try{remoteActivate({target:{}},JSON.stringify(layout(type)));msg("چیدمان انتخاب‌شده به موتور ارسال شد.");}catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");}}
+function apply(type){activeLayout=type;queryAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));try{remoteActivate({target:{}},JSON.stringify(layout(type)));msg("چیدمان انتخاب‌شده به موتور ارسال شد.");}catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");}}
 function assign(slot){if(!selected){msg("ابتدا یک منبع انتخاب کنید.");return}let item=$("#sid_"+CSS.escape(selected)),target=$('#col1 .empty[data-slot="'+slot+'"]');if(!item||!target){msg("منبع یا جایگاه در دسترس نیست.");return}try{drop({preventDefault(){},dataTransfer:{getData(){return item.id}},target});render();msg("منبع به جایگاه "+slot+" اختصاص یافت.");}catch(e){console.error(e);msg("تخصیص منبع ناموفق بود.")}}
 function activate(){let shell=$("#mixer2");shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){$("#m2Hint").classList.add("off");$("#m2Status").textContent="موتور تصویری بارگذاری شد";}$("#m2Room").textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");render()}
 const mo=new MutationObserver(()=>{if(typeof iframe!=="undefined"&&iframe)activate()});mo.observe(document.body,{childList:true,subtree:true});
 $("#m2Slots").addEventListener("click",e=>{let b=e.target.closest("[data-slot]");if(b)assign(b.dataset.slot)});
-$("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
+queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
 function refresh(){if(typeof iframe!=="undefined"&&iframe&&iframe.contentWindow){let origin=new URL(iframe.src,location.href).origin;iframe.contentWindow.postMessage({getStreamIDs:true,cib:Date.now()},origin);setTimeout(render,600)}}
 $("#m2Refresh").onclick=refresh;$("#m2Refresh2").onclick=refresh;
