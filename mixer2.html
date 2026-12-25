@@ -3324,7 +3324,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 			if (e.source != iframe.contentWindow){return} // reject messages send from other iframes
 			if (!e.data || typeof e.data !== "object") { return; }
 			
-			if (e.data.streamIDs && typeof e.data.streamIDs === "object") {
+			if (!window.mixer2ResourceManagerActive && e.data.streamIDs && typeof e.data.streamIDs === "object") {
 				const received = Array.isArray(e.data.streamIDs) ? e.data.streamIDs : Object.keys(e.data.streamIDs);
 				const next = Array.from(new Set(received.filter(id => typeof id === "string" && id.length > 0 && id !== "undefined" && id !== "false")));
 				const changed = JSON.stringify(streamIDs) !== JSON.stringify(next);
@@ -5620,6 +5620,7 @@ function settings() {
 (function(){
 "use strict";
 const $=s=>document.querySelector(s); const queryAll=s=>Array.from(document.querySelectorAll(s));
+window.mixer2ResourceManagerActive=true;
 let activeLayout="teacher";
 const msg=t=>{let e=$("#m2Toast");e.textContent=t;e.classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove("show"),2200)};
 function sources(){return Array.from(new Set((Array.isArray(streamIDs)?streamIDs:[]).map(String)))}
@@ -5791,7 +5792,7 @@ function handleAdapterMessage(e){
  try{expectedOrigin=engineOrigin()}catch(error){return}
  if(e.origin&&e.origin!==expectedOrigin)return;
  const data=e.data;
- if(data.streamIDs!==undefined){
+ if(data.streamIDs!==undefined&&!data.cib){
   const ids=normalizeStreamIDs(data.streamIDs);
   resourceState.sourceIDs=ids;
   streamIDs=ids.slice();
