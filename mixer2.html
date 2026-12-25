@@ -1690,7 +1690,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		document.getElementById("roomname").value = document.getElementById("savedroomname").value;
 		document.getElementById("roompassword").type = "password";
 		document.getElementById("roompassword").value = document.getElementById("savedroompassword").value;
-		startRoom();
+		startRoom.call(document.querySelector("#lastSavedRoom button"));
 	}
 	function startRoom(){
 	
@@ -1704,13 +1704,12 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		var rid = document.getElementById("roomname").value.trim();
 		if (rid == "test"){
 			alert("Please enter a unique room name");
+			return;
 		}
 		rid = sanitizeRoomName(rid);
 		if (rid){
-			if (this){
-				this.disabled = true;
-				this.onclick = null;
-			}
+			var startButton = (this && this !== window && "disabled" in this) ? this : null;
+			if (startButton) { startButton.disabled = true; }
 			if (!roomname || roomname !== rid){
 				var scopedSession = getStorage("savedSession:" + rid);
 				var lastSavedRoomForSession = getStorage("savedRoom");
@@ -1744,7 +1743,14 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 				savedSessionStorageKey = "savedSession:" + rid;
 			}
 			roomname = rid;
-			loadIframe();
+			try {
+				loadIframe();
+			} catch (startError) {
+				console.error("Mixer2 room startup failed:", startError);
+				if (startButton) startButton.disabled = false;
+				alert("راه‌اندازی استودیو انجام نشد. خطای بارگذاری موتور را در Console مرورگر بررسی کنید.");
+				return;
+			}
 			document.getElementById("welcomeWindow").classList.add("fadeout");
 			setTimeout(function(){
 				document.getElementById("welcomeWindow").classList.add("hidden");
@@ -2853,12 +2859,12 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 	function createIframeURL(){
 		var additional = ""; // guest/scene links also
 		if (password){
-			additional = "&password="+password;
+			additional = "&password="+encodeURIComponent(password);
 		}
 		
 		var additional2 = ""; // this iframe only
 		if (api){
-			additional2 += "&api="+api;
+			additional2 += "&api="+encodeURIComponent(api);
 		}
 		
 		if (assignSlotToGuest){
@@ -5447,7 +5453,6 @@ function engineReady(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint)hint.
 function engineFailed(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hint.textContent="بارگذاری موتور تصویری ناموفق بود. اتصال و مسیر index.html را بررسی کنید.";hint.classList.remove("off")}if(status)status.textContent="خطا در بارگذاری موتور"}
 function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");render()}
 window.mixer2Activate=activate;window.mixer2EngineLoaded=engineReady;window.mixer2EngineFailed=engineFailed;
-window.mixer2Activate=activate;
 $("#m2Slots").addEventListener("click",e=>{let b=e.target.closest("[data-slot]");if(b)assign(b.dataset.slot)});
 queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
