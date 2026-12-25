@@ -1693,14 +1693,6 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		startRoom.call(document.querySelector("#lastSavedRoom button"));
 	}
 	function startRoom(){
-	
-		if (password===false){
-			var pid = document.getElementById("roompassword").value.trim();
-			if (pid){
-				password = pid;
-			}
-		}
-	
 		var rid = document.getElementById("roomname").value.trim();
 		if (rid == "test"){
 			alert("Please enter a unique room name");
@@ -1708,6 +1700,10 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		}
 		rid = sanitizeRoomName(rid);
 		if (rid){
+			if (password===false){
+				var pid = document.getElementById("roompassword").value.trim();
+				if (pid){ password = pid; }
+			}
 			var startButton = (this && this !== window && "disabled" in this) ? this : null;
 			if (startButton) { startButton.disabled = true; }
 			if (!roomname || roomname !== rid){
@@ -1747,6 +1743,11 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 				loadIframe();
 			} catch (startError) {
 				console.error("Mixer2 room startup failed:", startError);
+				if (iframe) {
+					if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+					iframe = null;
+				}
+				roomname = false;
 				if (startButton) startButton.disabled = false;
 				alert("راه‌اندازی استودیو انجام نشد. خطای بارگذاری موتور را در Console مرورگر بررسی کنید.");
 				return;
