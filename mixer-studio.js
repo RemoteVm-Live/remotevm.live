@@ -64,6 +64,7 @@
         '<button type="button" class="ms-action ms-action-primary" data-ms-action="new-layout">' + icon("add") + '<span>ساخت چیدمان جدید</span></button>' +
         '<button type="button" class="ms-action" data-ms-action="edit-layout">' + icon("edit") + '<span>ویرایش چیدمان انتخاب‌شده</span></button>' +
         '<button type="button" class="ms-action" data-ms-action="duplicate-scene">' + icon("add") + '<span>تکثیر صحنه انتخاب‌شده</span></button>' +
+        '<div class="ms-action-pair"><button type="button" class="ms-action ms-history-button" data-ms-history="undo" disabled>بازگردانی</button><button type="button" class="ms-action ms-history-button" data-ms-history="redo" disabled>تکرار</button></div>' +
         '<button type="button" class="ms-action" data-ms-action="add-element">' + icon("layout") + '<span>افزودن قاب به صحنه</span></button>' +
         '<button type="button" class="ms-action" data-ms-action="settings">' + icon("settings") + '<span>تنظیمات خروجی و صحنه‌ها</span></button></div>' +
         '<div class="ms-divider"></div><div><div class="ms-subheading"><span>شروع سریع با الگو</span><span class="ms-count">۴ الگو</span></div>' +
@@ -458,6 +459,77 @@
     toast("یک نسخه از صحنه ساخته شد");
   }
 
+
+  var originalSaveSession = window.saveSession;
+  var sceneHistory = [];
+  var sceneHistoryIndex = -1;
+  var historyRoom = null;
+  var restoringHistory = false;
+
+  function historySnapshot() {
+    var current = window.savedSession || {};
+    return {
+      layouts:Array.isArray(current.layouts) ? JSON.parse(JSON.stringify(current.layouts)) : [],
+      obsScenes:Array.isArray(current.obsScenes) ? JSON.parse(JSON.stringify(current.obsScenes)) : [],
+      labels:Array.isArray(current.studioSceneLabels) ? JSON.parse(JSON.stringify(current.studioSceneLabels)) : []
+    };
+  }
+
+  function updateHistoryButtons() {
+    var undoButton = app.querySelector('[data-ms-history="undo"]');
+    var redoButton = app.querySelector('[data-ms-history="redo"]');
+    if (undoButton) undoButton.disabled = sceneHistoryIndex <= 0;
+    if (redoButton) redoButton.disabled = sceneHistoryIndex < 0 || sceneHistoryIndex >= sceneHistory.length - 1;
+  }
+
+  function captureHistory() {
+    var currentRoom = getRoomName();
+    if (currentRoom !== historyRoom) {
+      sceneHistory = [];
+      sceneHistoryIndex = -1;
+      historyRoom = currentRoom;
+    }
+    if (!window.savedSession || !Array.isArray(window.savedSession.layouts)) return;
+    var snapshot = historySnapshot();
+    var fingerprint = JSON.stringify(snapshot);
+    if (sceneHistoryIndex >= 0 && sceneHistory[sceneHistoryIndex].fingerprint === fingerprint) return;
+    sceneHistory = sceneHistory.slice(0, sceneHistoryIndex + 1);
+    sceneHistory.push({fingerprint:fingerprint,data:snapshot});
+    if (sceneHistory.length > 30) sceneHistory.shift();
+    sceneHistoryIndex = sceneHistory.length - 1;
+    updateHistoryButtons();
+  }
+
+  function restoreHistory(index) {
+    if (index < 0 || index >= sceneHistory.length || !originalSaveSession) return;
+    var snapshot = sceneHistory[index].data;
+    restoringHistory = true;
+    window.savedSession.layouts = JSON.parse(JSON.stringify(snapshot.layouts));
+    window.savedSession.obsScenes = JSON.parse(JSON.stringify(snapshot.obsScenes));
+    window.savedSession.studioSceneLabels = JSON.parse(JSON.stringify(snapshot.labels));
+    sceneMenu.innerHTML = "";
+    if (typeof window.drawAddNewLayout2 === "function") window.drawAddNewLayout2();
+    if (typeof window.drawAddNewLayout3 === "function") window.drawAddNewLayout3();
+    snapshot.layouts.forEach(function (layout, layoutIndex) {
+      var obsName = snapshot.obsScenes[layoutIndex] || "";
+      if (typeof window.drawLayout === "function") window.drawLayout(layout,false,obsName);
+    });
+    originalSaveSession.apply(window, []);
+    restoringHistory = false;
+    sceneHistoryIndex = index;
+    decorateScenes();
+    updateHistoryButtons();
+    toast("تاریخچه صحنه‌ها بازگردانی شد");
+  }
+
+  if (typeof originalSaveSession === "function") {
+    window.saveSession = function () {
+      var result = originalSaveSession.apply(this, arguments);
+      if (!restoringHistory) captureHistory();
+      return result;
+    };
+  }
+
   function openSettings() {
     if (typeof window.showSettings === "function") window.showSettings();
     else toast("تنظیمات در دسترس نیست");
@@ -550,6 +622,12 @@
         target:slotTarget
       });
       toast("منبع به جایگاه اختصاص یافت");
+      return;
+    }
+    var historyControl = event.target.closest("[data-ms-history]");
+    if (historyControl) {
+      var direction = historyControl.getAttribute("data-ms-history");
+      restoreHistory(sceneHistoryIndex + (direction === "undo" ? -1 : 1));
       return;
     }
     var zoomControl = event.target.closest("[data-ms-zoom]");
@@ -647,6 +725,7 @@
 
   function initialize() {
     var chatPanel = id("chatModule");
+    captureHistory();
     if (chatPanel) chatPanel.classList.add("hidden");
     translateRoot(app);
     updateCounts();
@@ -658,6 +737,18 @@
       observer.observe(stage);
     }
     window.addEventListener("resize",resizePreview);
+    window.addEventListener("keydown",function (event) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      var target = event.target;
+      if (target && (target.matches("input,textarea,select") || target.isContentEditable)) return;
+      if (event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        restoreHistory(sceneHistoryIndex + (event.shiftKey ? 1 : -1));
+      } else if (event.key.toLowerCase() === "y") {
+        event.preventDefault();
+        restoreHistory(sceneHistoryIndex + 1);
+      }
+    });
     window.addEventListener("orientationchange",function () { setTimeout(resizePreview,120); });
     setTimeout(updateStatus,300);
     setTimeout(function () { translateRoot(app);updateCounts();decorateScenes();resizePreview(); },750);
