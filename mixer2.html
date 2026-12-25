@@ -1251,6 +1251,21 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 @media(max-width:900px){#mixer2 .grid{grid-template-columns:1fr}#mixer2 .side{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 @media(max-width:580px){#mixer2 header{height:58px;padding:0 10px}#mixer2 main{padding:12px 10px}#mixer2 h1{font-size:18px}#mixer2 .grid{display:flex;flex-direction:column}#mixer2 .side{display:flex;width:100%}#mixer2 .templates{grid-template-columns:repeat(2,minmax(0,1fr))}#mixer2 .stage{min-height:185px}#mixer2 .footer{flex-direction:column}#welcomeWindow .center-content{margin:5vh auto!important;padding:18px!important}}
 @media(prefers-reduced-motion:reduce){#mixer2 *{transition:none!important;animation:none!important}}
+</style><style id="mixer2-functional-upgrade">
+#m2LinksCard .m2-link-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#d8dee8)}
+#m2LinksCard .m2-link-block:first-of-type{border-top:0;padding-top:0}
+#m2LinksCard label{display:block;font-size:.88rem;font-weight:650;margin:0 0 7px}
+#m2LinksCard .m2-link-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center}
+#m2LinksCard input[type=text],#m2LinksCard input[type=number],#m2LinksCard select{box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--line,#cbd5e1);border-radius:9px;padding:9px 10px;background:var(--input-bg,#fff);color:var(--text,#172033);font:inherit;font-size:.82rem}
+#m2LinksCard .m2-link-actions button,#m2LinksCard .m2-open-link{border:1px solid var(--line,#cbd5e1);border-radius:9px;padding:9px 12px;background:var(--surface-2,#f1f5f9);color:inherit;font:inherit;font-size:.82rem;text-decoration:none;cursor:pointer;white-space:nowrap}
+#m2LinksCard .m2-link-actions button:disabled{opacity:.45;cursor:not-allowed}
+#m2LinksCard .m2-open-link.disabled{opacity:.45;pointer-events:none}
+#m2LinksCard .m2-check{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500}
+#m2LinksCard .m2-check input{accent-color:var(--accent,#2563eb)}
+#m2LinksCard .m2-scene-options{display:grid;grid-template-columns:auto minmax(72px,1fr);gap:8px;align-items:center;margin-top:12px}
+#m2LinksCard .m2-scene-options label{margin:0}
+#m2LinksCard .note{line-height:1.7}
+@media(max-width:560px){#m2LinksCard .m2-link-actions{grid-template-columns:minmax(0,1fr) auto}#m2LinksCard .m2-open-link{grid-column:1/-1;text-align:center}}
 </style></head>
 <body><div id="mixer2" lang="fa" dir="rtl">
 <header><div class="brand"><span class="mark">▣</span><span>استودیوی تصویری مدرس<span class="sub">مدیریت منابع و چیدمان کلاس</span></span></div><div style="display:flex;gap:7px;align-items:center"><span class="status" id="m2Status">در انتظار اتصال</span><button id="m2Theme">پوسته</button><button id="m2Back">بازگشت</button></div></header>
@@ -1260,10 +1275,24 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 <button class="template active" data-layout="teacher"><b>▣</b>مدرس و محتوا<small>مدرس کنار محتوای اصلی</small></button>
 <button class="template" data-layout="content"><b>▤</b>تمام‌صفحه محتوا<small>یک منبع در تمام قاب</small></button>
 <button class="template" data-layout="split"><b>◫</b>دو قاب کنار هم<small>تقسیم مساوی تصویر</small></button>
-<button class="template" data-layout="grid"><b>▦</b>چهار قاب<small>چیدمان شبکه‌ای</small></button>
+<button class="template" data-layout="grid"><b>▦</b>چهار قاب<small>چیدمان شبکه‌ای</small></button><button class="template" data-layout="guests"><b>▦</b>چهار مهمان<small>چهار منبع مهمان بدون قاب مدرس</small></button>
 <button class="template" data-layout="pip"><b>▣</b>تصویر در تصویر<small>قاب کوچک روی محتوا</small></button></div></div></section>
 <aside class="side"><div class="card"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منبع را انتخاب کنید و سپس جایگاه مقصد را بزنید. نقش منابع به‌صورت خودکار حدس زده نمی‌شود.</p></div>
-<div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"><button class="slot" data-slot="1">جایگاه ۱<br><small>خالی</small></button><button class="slot" data-slot="2">جایگاه ۲<br><small>خالی</small></button><button class="slot" data-slot="3">جایگاه ۳<br><small>خالی</small></button><button class="slot" data-slot="4">جایگاه ۴<br><small>خالی</small></button></div><p class="note">جایگاه صفر برای منبع اصلی/مدرس و جایگاه‌های ۱ تا ۴ برای منابع افزوده استفاده می‌شوند.</p></div></aside></div>
+<div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"><button class="slot" data-slot="1">جایگاه ۱<br><small>خالی</small></button><button class="slot" data-slot="2">جایگاه ۲<br><small>خالی</small></button><button class="slot" data-slot="3">جایگاه ۳<br><small>خالی</small></button><button class="slot" data-slot="4">جایگاه ۴<br><small>خالی</small></button></div><p class="note">جایگاه صفر برای منبع اصلی/مدرس و جایگاه‌های ۱ تا ۴ برای منابع افزوده استفاده می‌شوند.</p></div>
+<div class="card" id="m2LinksCard">
+ <div class="head"><span>لینک‌های اتاق</span><span class="muted" id="m2LinkRoom">پس از ورود فعال می‌شود</span></div>
+ <div class="m2-link-block">
+  <label for="m2GuestLink">لینک دعوت مهمان</label>
+  <div class="m2-link-actions"><input id="m2GuestLink" type="text" readonly placeholder="ابتدا وارد اتاق شوید"><button type="button" id="m2CopyGuest" disabled>کپی</button><a id="m2OpenGuest" class="m2-open-link disabled" aria-disabled="true" target="_blank" rel="noopener">بازکردن</a></div>
+  <label class="m2-check"><input type="checkbox" id="m2GuestBroadcast" checked> مهمان فقط تصویر/صدا ارسال کند (Broadcast)</label>
+ </div>
+ <div class="m2-link-block">
+  <label for="m2SceneLink">لینک خروجی Scene برای OBS</label>
+  <div class="m2-link-actions"><input id="m2SceneLink" type="text" readonly placeholder="لینک Scene پس از ورود ساخته می‌شود"><button type="button" id="m2CopyScene" disabled>کپی</button><a id="m2OpenScene" class="m2-open-link disabled" aria-disabled="true" target="_blank" rel="noopener">بازکردن</a></div>
+  <div class="m2-scene-options"><label for="m2SceneMode">حالت Scene</label><select id="m2SceneMode"><option value="auto">خودکار — نمایش همه مهمان‌ها</option><option value="manual">دستی — انتخاب منابع در Scene 1</option></select><label for="m2SceneNumber">شماره Scene دستی</label><input id="m2SceneNumber" type="number" min="1" max="20" value="1"></div>
+  <p class="note">لینک Scene را در Browser Source نرم‌افزار OBS قرار دهید؛ این لینک برای دعوت مهمان نیست.</p>
+ </div>
+</div></aside></div>
 <div class="footer"><span>موتور نشست و منطق مدیریت منابع در همین فایل مستقل تعبیه شده‌اند.</span><span>اتصال خودکار از داخل کلاس و ساخت خودکار صحنه در این فاز فعال نیست.</span></div></main><div id="m2Toast" class="toast" role="status" aria-live="polite"></div></div>
 	<div class="col" id="sources">
 		<div id="col2" ondrop="dropRemove(event)" ondragover="allowDrop(event)" ondragenter="dragenter(event)" ondragleave="dragleave(event)">
@@ -5452,16 +5481,82 @@ function layout(type){
  content:[{x:0,y:0,w:100,h:100,slot:1}],
  split:[{x:0,y:0,w:50,h:100,slot:0},{x:50,y:0,w:50,h:100,slot:1}],
  grid:[{x:0,y:0,w:50,h:50,slot:0},{x:50,y:0,w:50,h:50,slot:1},{x:0,y:50,w:50,h:50,slot:2},{x:50,y:50,w:50,h:50,slot:3}],
+ guests:[{x:0,y:0,w:50,h:50,slot:1},{x:50,y:0,w:50,h:50,slot:2},{x:0,y:50,w:50,h:50,slot:3},{x:50,y:50,w:50,h:50,slot:4}],
  pip:[{x:0,y:0,w:100,h:100,slot:1},{x:70,y:70,w:28,h:28,z:2,slot:0}]
  };return m[type]||m.teacher;
 }
-function apply(type){activeLayout=type;queryAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));try{currentLayout=combinedLayout(layout(type));remoteActivate({target:{}},JSON.stringify(layout(type)));msg("چیدمان انتخاب‌شده به موتور ارسال شد.");}catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");}}
-function assign(slot){if(!selected){msg("ابتدا یک منبع انتخاب کنید.");return}let item=$("#sid_"+CSS.escape(selected)),target=$('#col1 .empty[data-slot="'+slot+'"]');if(!item||!target){msg("منبع یا جایگاه در دسترس نیست.");return}try{drop({preventDefault(){},dataTransfer:{getData(){return item.id}},target});render();msg("منبع به جایگاه "+slot+" اختصاص یافت.");}catch(e){console.error(e);msg("تخصیص منبع ناموفق بود.")}}
+function apply(type){
+ activeLayout=type;
+ queryAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));
+ try{
+  currentLayout=combinedLayout(layout(type));
+  remoteActivate({target:{}},JSON.stringify(layout(type)));
+  return true;
+ }catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");return false;}
+}
+function assign(slot){
+ if(!selected){msg("ابتدا یک منبع را از فهرست انتخاب کنید.");return}
+ let item=$("#sid_"+CSS.escape(selected)),target=$('#col1 .empty[data-slot="'+slot+'"]');
+ if(!item||!target){msg("منبع یا جایگاه در دسترس نیست؛ فهرست منابع را تازه‌سازی کنید.");return}
+ try{
+  drop({preventDefault(){},dataTransfer:{getData(){return item.id}},target});
+  if(!apply(activeLayout)){throw new Error("Layout activation failed")}
+  const assigned=selected;selected=null;render();
+  msg("منبع "+assigned+" به جایگاه "+slot+" اختصاص یافت و چیدمان به موتور ارسال شد.");
+ }catch(e){console.error("Mixer2 slot assignment failed",e);msg("تخصیص یا اعمال چیدمان ناموفق بود. Console را بررسی کنید.");}
+}
+function mixer2BaseURL(){
+ const base=new URL("./",window.location.href);
+ base.search="";base.hash="";
+ return base.href;
+}
+async function mixer2BuildRoomLinks(){
+ const guestInput=$("#m2GuestLink"),sceneInput=$("#m2SceneLink"),roomLabel=$("#m2LinkRoom");
+ const copyGuest=$("#m2CopyGuest"),copyScene=$("#m2CopyScene"),openGuest=$("#m2OpenGuest"),openScene=$("#m2OpenScene");
+ const rid=(typeof roomname!=="undefined"&&roomname)?String(roomname).trim():"";
+ const ready=!!rid&&rid!=="false";
+ [copyGuest,copyScene].forEach(b=>{if(b)b.disabled=!ready});
+ [openGuest,openScene].forEach(a=>{if(a){a.classList.toggle("disabled",!ready);a.setAttribute("aria-disabled",String(!ready));a.removeAttribute("href")}});
+ if(!ready){
+  if(guestInput)guestInput.value="";if(sceneInput)sceneInput.value="";
+  if(roomLabel)roomLabel.textContent="پس از ورود فعال می‌شود";
+  return;
+ }
+ const base=mixer2BaseURL(),room=encodeURIComponent(rid);
+ let guest=base+"?room="+room;
+ if($("#m2GuestBroadcast")?.checked)guest+="&broadcast";
+ if(typeof password!=="undefined"&&password){
+  try{const hash=await generateHash(encodeURIComponent(String(password).trim())+salt,4);guest+="&hash="+encodeURIComponent(hash)}catch(e){console.error("Guest link password hash failed",e)}
+ }
+ const mode=$("#m2SceneMode")?.value||"auto";
+ let scene=base+(mode==="manual"?"?scene="+Math.max(1,Math.min(20,parseInt($("#m2SceneNumber")?.value,10)||1)):"?scene")+"&room="+room;
+ if(typeof password!=="undefined"&&password){
+  try{const hash=await generateHash(encodeURIComponent(String(password).trim())+salt,4);scene+="&hash="+encodeURIComponent(hash)}catch(e){console.error("Scene link password hash failed",e)}
+ }
+ if(guestInput)guestInput.value=guest;if(sceneInput)sceneInput.value=scene;
+ if(roomLabel)roomLabel.textContent="اتاق: "+rid;
+ if(openGuest){openGuest.href=guest;openGuest.classList.remove("disabled");openGuest.setAttribute("aria-disabled","false")}
+ if(openScene){openScene.href=scene;openScene.classList.remove("disabled");openScene.setAttribute("aria-disabled","false")}
+}
+async function mixer2CopyLink(inputId){
+ const input=$(inputId);if(!input||!input.value){msg("ابتدا وارد اتاق شوید تا لینک ساخته شود.");return}
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(input.value)}
+  else{input.focus();input.select();if(!document.execCommand("copy"))throw new Error("Clipboard copy rejected")}
+  msg("لینک کپی شد.");
+ }catch(e){console.error("Clipboard copy failed",e);msg("کپی خودکار انجام نشد؛ لینک را دستی انتخاب و کپی کنید.")}
+}
 function engineReady(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint)hint.classList.add("off");if(status)status.textContent="موتور تصویری آماده است";setTimeout(refresh,250);setTimeout(refresh,1200)}
 function engineFailed(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hint.textContent="بارگذاری موتور تصویری ناموفق بود. اتصال و مسیر index.html را بررسی کنید.";hint.classList.remove("off")}if(status)status.textContent="خطا در بارگذاری موتور"}
-function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");render()}
+function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");mixer2BuildRoomLinks();render()}
 window.mixer2Activate=activate;window.mixer2EngineLoaded=engineReady;window.mixer2EngineFailed=engineFailed;window.mixer2RenderSources=render;
 $("#m2Slots").addEventListener("click",e=>{let b=e.target.closest("[data-slot]");if(b)assign(b.dataset.slot)});
+$("#m2GuestBroadcast").addEventListener("change",mixer2BuildRoomLinks);
+$("#m2SceneMode").addEventListener("change",()=>{const manual=$("#m2SceneMode").value==="manual";$("#m2SceneNumber").disabled=!manual;mixer2BuildRoomLinks()});
+$("#m2SceneNumber").addEventListener("input",mixer2BuildRoomLinks);
+$("#m2CopyGuest").addEventListener("click",()=>mixer2CopyLink("#m2GuestLink"));
+$("#m2CopyScene").addEventListener("click",()=>mixer2CopyLink("#m2SceneLink"));
+$("#m2SceneNumber").disabled=true;
 queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
 function refresh(){if(typeof iframe!=="undefined"&&iframe&&iframe.contentWindow){let origin=new URL(iframe.src,location.href).origin;iframe.contentWindow.postMessage({getStreamIDs:true,cib:Date.now()},origin);setTimeout(render,600)}}
