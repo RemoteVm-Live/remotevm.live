@@ -5724,8 +5724,10 @@ function normalizeGuestSnapshot(payload){
   }
  };
  if(Array.isArray(payload)){
+  if(payload.length===0)recognized=true;
   payload.forEach(item=>addRecord(item,null));
  }else if(payload&&typeof payload==="object"){
+  if(Object.keys(payload).length===0)recognized=true;
   if(Array.isArray(payload.guests))return normalizeGuestSnapshot(payload.guests);
   if(payload.slots&&typeof payload.slots==="object")return normalizeGuestSnapshot(payload.slots);
   Object.entries(payload).forEach(([key,value])=>{
@@ -5797,7 +5799,8 @@ function handleAdapterMessage(e){
   const slot=Number(data.value),id=data.streamID?String(data.streamID):"";
   Object.keys(guestPositions).forEach(key=>{if(guestPositions[key]===id||Number(key)===slot)delete guestPositions[key]});
   if(id&&slot>=1&&slot<=5)guestPositions[slot]=id;
-  resourceState.slotSnapshotValid=false;
+  resourceState.slotSnapshotValid=true;
+  lastAuthoritativeSlotSync=Date.now();
   render();
   window.clearTimeout(handleAdapterMessage.refreshTimer);
   handleAdapterMessage.refreshTimer=setTimeout(()=>refreshResources({quiet:true}),180);
@@ -5972,7 +5975,18 @@ async function assign(slotIndex,stream,options={}){
   if(apply(activeLayout))msg(!selected?"جایگاه آزاد شد؛ اتصال منبع حفظ شد.":wantsSwap?"جایگاه‌ها با موفقیت جابه‌جا شدند.":"منبع به جایگاه جدید منتقل شد.");
  }catch(e){
   console.error("Mixer2 resource operation failed",e);
-  try{await refreshResources({quiet:true,force:true})}catch(syncError){console.error("Post-failure state refresh failed",syncError)}
+  try{
+   await refreshResources({quiet:true,force:true});
+   if(selected&&sourceEngineSlot&&guestPositions[sourceEngineSlot]!==selected){
+    const sourceOwner=slotOwner(sourceIndex);
+    if(!sourceOwner)await sendEngineAction("setslot",selected,sourceEngineSlot,2500);
+   }
+   if(destinationOwner&&destinationOwner!==selected&&!Object.values(guestPositions).includes(destinationOwner)){
+    const destinationNow=slotOwner(n);
+    if(!destinationNow)await sendEngineAction("setslot",destinationOwner,key,2500);
+   }
+   await refreshResources({quiet:true,force:true});
+  }catch(rollbackError){console.error("Mixer2 resource rollback failed",rollbackError)}
   msg(e.message||"تغییر جایگاه انجام نشد؛ وضعیت موتور دوباره بررسی شد.");
  }finally{
   locked.forEach(index=>pendingSlots.delete(index));resourceState.activeOperation=null;render();
