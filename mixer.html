@@ -5242,7 +5242,7 @@ function settings() {
 				iframe.contentWindow.postMessage({ layouts: savedSession.layouts }, "*"); 
 			}
 		}
-		log(getStorage("savedSession"));
+		log(getStorage(savedSessionStorageKey || "savedSession"));
 	}
 	var widgetSrc = false;
 	function changeAspectRatio(ar, button=false){

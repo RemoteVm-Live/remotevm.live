@@ -318,6 +318,10 @@
       element.style.backgroundSize = element.cover === false ? "contain" : "cover";
       element.style.backgroundPosition = "center";
       element.style.backgroundRepeat = "no-repeat";
+      element.dataset.msBackgroundMedia = backgroundUrl;
+    } else if (element.dataset.msBackgroundMedia) {
+      element.style.backgroundImage = "";
+      delete element.dataset.msBackgroundMedia;
     }
     var websiteUrl = safeMediaUrl(element.iframeSrc, true);
     if (websiteUrl) {
