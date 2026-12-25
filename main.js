@@ -3499,7 +3499,7 @@ async function main() {
 			session.darkmode = urlParams.get("darkmode") || urlParams.get("nightmode")  || urlParams.get("darktheme") || null;
 			if (session.darkmode === null || session.darkmode === "") {
 				session.darkmode = true;
-			} else if (darkmode == "false" || darkmode == "0" || darkmode == 0 || darkmode == "off") {
+			} else if (session.darkmode == "false" || session.darkmode == "0" || session.darkmode == "off") {
 				session.darkmode = false;
 			}
 		} else if (urlParams.has("lightmode") || urlParams.has("lighttheme")) {
@@ -3520,6 +3520,7 @@ async function main() {
 		}
 
 		if (session.darkmode) {
+			document.body.classList.remove("whitetheme");
 			document.body.classList.add("darktheme");
 			//document.querySelector(':root').style.setProperty('--background-color',"#02050c" );
 		} else {
