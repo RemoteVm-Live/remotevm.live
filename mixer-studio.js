@@ -102,6 +102,8 @@
     if (node) app.appendChild(node);
   });
   document.body.insertBefore(app, document.body.firstChild);
+  var welcomeNode = id("welcomeWindow");
+  if (welcomeNode && window.roomname) welcomeNode.classList.add("hidden");
 
   function toast(message) {
     var node = id("msToast");
@@ -178,9 +180,11 @@
       if (translations[label]) node.textContent = translations[label];
     });
     var demo = id("demoDrop");
-    if (demo) demo.textContent = translations["Streams IDs appearing above are draggable"];
+    if (demo && demo.textContent !== translations["Streams IDs appearing above are draggable"]) {
+      demo.textContent = translations["Streams IDs appearing above are draggable"];
+    }
     var remove = id("delete");
-    if (remove) remove.textContent = "حذف از جایگاه";
+    if (remove && remove.textContent !== "حذف از جایگاه") remove.textContent = "حذف از جایگاه";
     var chatInput = id("chatInput");
     if (chatInput) chatInput.placeholder = "پیام خود را بنویسید…";
     var send = id("sendChat");
@@ -274,7 +278,7 @@
           toast("نام صحنه ذخیره شد");
         });
       }
-      label.textContent = text;
+      if (label.textContent !== text) label.textContent = text;
       canvas.setAttribute("aria-label", text);
       canvas.setAttribute("role", "button");
       canvas.setAttribute("tabindex", "0");
