@@ -6877,3 +6877,50 @@ button.toggleSettings,
 	content: "\f2ce"; }
 .la-chalkboard:before {
 	content: "\f51b"; }
+
+/* Theme-aware modal controls and director panel */
+body {
+	--modal-surface: #fff;
+	--modal-text: #171717;
+	--modal-control-bg: #f0f0f0;
+	--modal-control-text: #171717;
+	--modal-control-border: #999;
+	--modal-control-hover: #e0e7ed;
+}
+body.darktheme {
+	--modal-surface: var(--discord-grey-5);
+	--modal-text: var(--discord-text);
+	--modal-control-bg: var(--discord-grey-6);
+	--modal-control-text: var(--discord-text);
+	--modal-control-border: var(--discord-grey-8);
+	--modal-control-hover: #45474d;
+}
+body #promptModal, body .customModelPopup, body .promptModal {
+	background-color: var(--modal-surface);
+	color: var(--modal-text);
+}
+body .promptModal .promptModalInner button,
+body #promptModal .promptModalInner button {
+	background-color: var(--modal-control-bg);
+	color: var(--modal-control-text);
+	border: 1px solid var(--modal-control-border);
+}
+body .promptModal .promptModalInner button:hover,
+body #promptModal .promptModalInner button:hover {
+	background-color: var(--modal-control-hover);
+}
+body .promptModal .promptModalInner button:disabled,
+body #promptModal .promptModalInner button:disabled {
+	opacity: .55;
+	cursor: not-allowed;
+}
+body.whitetheme .directorContainer {
+	color: var(--lighttheme-text);
+}
+body.whitetheme .directorContainer .directorBlock,
+body.whitetheme .directorContainer .directorBlock button {
+	color: #fff;
+}
+body.whitetheme .directorContainer .directorBlock button {
+	background-color: #2a2a2a;
+}
