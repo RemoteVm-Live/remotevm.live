@@ -154,6 +154,17 @@ body {
   text-overflow:ellipsis;white-space:nowrap;backdrop-filter:blur(10px)
 }
 .ms-stage-fit {color:#819397;font-size:9px;direction:ltr}
+.ms-stage-zoom {display:flex;align-items:center;gap:4px;pointer-events:auto}
+.ms-stage-zoom button {
+  min-width:29px;width:29px;min-height:28px;height:28px;padding:0;border:1px solid rgba(225,240,240,.16);
+  border-radius:7px;background:rgba(10,16,22,.68);color:#dbe8e8;font:700 12px "Vazirmatn",Tahoma,sans-serif;cursor:pointer
+}
+.ms-stage-zoom button:hover {border-color:rgba(57,197,181,.48);background:rgba(57,197,181,.12)}
+.ms-stage-zoom span {min-width:34px;color:#d1e0e0;font-size:9px;text-align:center;direction:ltr}
+#mixerStudioApp .thing.ms-selected-source {
+  border-color:var(--studio-accent)!important;box-shadow:0 0 0 2px rgba(57,197,181,.22)!important;
+  background:#2a4147!important
+}
 .ms-stage-hint {
   position:absolute;z-index:2;inset:auto 14px 12px;display:flex;align-items:center;gap:7px;
   color:#84979d;font-size:9px;pointer-events:none;opacity:.85

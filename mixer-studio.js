@@ -6,6 +6,8 @@
   var id = function (value) { return document.getElementById(value); };
   var app = document.createElement("div");
   var toastTimer = null;
+  var zoomFactor = 1;
+  var selectedSource = null;
   var iconPaths = {
     studio:'<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 8 7.5 4.3L19.5 8M12 12.3V21"/>',
     panels:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M8 9h13"/>',
@@ -54,13 +56,14 @@
         '<div><div class="ms-subheading"><span>جایگاه‌های صحنه</span><span class="ms-count">Slot</span></div><div id="msSlotsMount"></div></div>' +
         '<div class="ms-note">تخصیص منبع به جایگاه به‌تنهایی صحنه را منتشر نمی‌کند؛ پس از ساخت یا انتخاب چیدمان، آن را فعال کنید.</div></div></aside>' +
     '<main id="msStage" class="ms-stage" aria-label="پیش‌نمایش صحنه">' +
-      '<div class="ms-stage-topline"><span class="ms-stage-chip">پیش‌نمایش و ویرایش خروجی کلاس</span><span class="ms-stage-fit">LIVE PREVIEW · 16:9</span></div>' +
+      '<div class="ms-stage-topline"><span class="ms-stage-chip">پیش‌نمایش و ویرایش خروجی کلاس</span><div class="ms-stage-zoom" aria-label="بزرگ‌نمایی پیش‌نمایش"><button type="button" data-ms-zoom="out" aria-label="کوچک‌نمایی">−</button><span id="msZoomValue">100%</span><button type="button" data-ms-zoom="in" aria-label="بزرگ‌نمایی">+</button><button type="button" data-ms-zoom="fit" aria-label="بازگشت به اندازه متناسب">↺</button></div><span class="ms-stage-fit">LIVE PREVIEW · 16:9</span></div>' +
       '<div class="ms-stage-hint">' + icon("fit") + '<span>برای نمایش صحنه، اتاق را راه‌اندازی کنید. اندازه پیش‌نمایش با فضای موجود تنظیم می‌شود.</span></div></main>' +
     '<aside class="ms-panel ms-inspector-panel" aria-label="ابزارهای ساخت صحنه">' +
       '<div class="ms-panel-heading"><div><h2>ابزارهای استودیو</h2><p>ساخت، تنظیم و انتشار صحنه</p></div></div>' +
       '<div class="ms-panel-content"><div class="ms-action-group">' +
         '<button type="button" class="ms-action ms-action-primary" data-ms-action="new-layout">' + icon("add") + '<span>ساخت چیدمان جدید</span></button>' +
         '<button type="button" class="ms-action" data-ms-action="edit-layout">' + icon("edit") + '<span>ویرایش چیدمان انتخاب‌شده</span></button>' +
+        '<button type="button" class="ms-action" data-ms-action="duplicate-scene">' + icon("add") + '<span>تکثیر صحنه انتخاب‌شده</span></button>' +
         '<button type="button" class="ms-action" data-ms-action="add-element">' + icon("layout") + '<span>افزودن قاب به صحنه</span></button>' +
         '<button type="button" class="ms-action" data-ms-action="settings">' + icon("settings") + '<span>تنظیمات خروجی و صحنه‌ها</span></button></div>' +
         '<div class="ms-divider"></div><div><div class="ms-subheading"><span>شروع سریع با الگو</span><span class="ms-count">۴ الگو</span></div>' +
@@ -148,11 +151,14 @@
     var usableHeight = Math.max(90, bounds.height - 52);
     var scale = Math.min(usableWidth / width, usableHeight / height);
     if (!Number.isFinite(scale) || scale <= 0) scale = 1;
+    scale *= zoomFactor;
     frame.style.width = width + "px";
     frame.style.height = height + "px";
-    frame.style.left = Math.max(0, (bounds.width - width * scale) / 2) + "px";
-    frame.style.top = Math.max(0, (bounds.height - height * scale) / 2) + "px";
+    frame.style.left = ((bounds.width - width * scale) / 2) + "px";
+    frame.style.top = ((bounds.height - height * scale) / 2) + "px";
     frame.style.transform = "scale(" + scale + ")";
+    var zoomLabel = id("msZoomValue");
+    if (zoomLabel) zoomLabel.textContent = Math.round(zoomFactor * 100) + "%";
   }
 
   var translations = {
@@ -423,6 +429,35 @@
     toast("چیدمان ساخته و فعال شد");
   }
 
+
+  function duplicateSelectedScene() {
+    var cards = Array.prototype.slice.call(sceneMenu.querySelectorAll(".canvasContainer:not(#automix)"));
+    var selectedCard = cards.find(function (card) {
+      var canvas = card.querySelector("canvas");
+      return card.classList.contains("pressed") && canvas && canvas.onclick !== window.addLayout2 && canvas.layout !== false;
+    });
+    if (!selectedCard) {
+      selectedCard = cards.find(function (card) {
+        var canvas = card.querySelector("canvas");
+        var candidate = canvas ? jsonParse(canvas.layout, canvas.layout) : null;
+        return canvas && canvas.onclick !== window.addLayout2 && Array.isArray(candidate);
+      });
+    }
+    var sourceCanvas = selectedCard && selectedCard.querySelector("canvas");
+    var layout = sourceCanvas ? jsonParse(sourceCanvas.layout, sourceCanvas.layout) : null;
+    if (!Array.isArray(layout)) {
+      toast("ابتدا یک صحنه قابل تکثیر انتخاب کنید");
+      return;
+    }
+    var copy = JSON.parse(JSON.stringify(layout));
+    var sceneName = sourceCanvas.obsSceneName || "";
+    var newCard = window.drawLayout(copy, false, sceneName);
+    if (typeof window.saveSession === "function") window.saveSession();
+    decorateScenes();
+    if (newCard && newCard.querySelector("canvas")) newCard.querySelector("canvas").click();
+    toast("یک نسخه از صحنه ساخته شد");
+  }
+
   function openSettings() {
     if (typeof window.showSettings === "function") window.showSettings();
     else toast("تنظیمات در دسترس نیست");
@@ -463,6 +498,7 @@
     else if (action === "invite") openInvites();
     else if (action === "settings") openSettings();
     else if (action === "edit-layout") toast(openEditor() ? "ویرایشگر صحنه باز شد" : "ابتدا یک صحنه ایجاد کنید");
+    else if (action === "duplicate-scene") duplicateSelectedScene();
     else if (action === "add-element") addElement();
     else if (action === "new-layout") {
       var canvas = null;
@@ -480,6 +516,51 @@
   }
 
   app.addEventListener("click", function (event) {
+    var sourceElement = event.target.closest("#col2 .thing:not(#delete),#col1 .thing");
+    if (sourceElement) {
+      if (selectedSource && sourceElement !== selectedSource && sourceElement.parentNode && sourceElement.parentNode.id === "col1" && typeof window.drop === "function") {
+        var movingToSlot = selectedSource;
+        selectedSource = null;
+        movingToSlot.classList.remove("ms-selected-source");
+        window.drop({
+          preventDefault:function () {},
+          dataTransfer:{getData:function () { return movingToSlot.id; },setData:function () {}},
+          target:sourceElement
+        });
+        toast("منابع در جایگاه‌ها جابه‌جا شدند");
+      } else if (selectedSource === sourceElement) {
+        selectedSource.classList.remove("ms-selected-source");
+        selectedSource = null;
+      } else {
+        if (selectedSource) selectedSource.classList.remove("ms-selected-source");
+        selectedSource = sourceElement;
+        selectedSource.classList.add("ms-selected-source");
+        toast("حالا جایگاه مقصد را لمس کنید");
+      }
+      return;
+    }
+    var slotTarget = event.target.closest("#col1 .empty");
+    if (slotTarget && selectedSource && typeof window.drop === "function") {
+      var movingSource = selectedSource;
+      selectedSource = null;
+      movingSource.classList.remove("ms-selected-source");
+      window.drop({
+        preventDefault:function () {},
+        dataTransfer:{getData:function () { return movingSource.id; },setData:function () {}},
+        target:slotTarget
+      });
+      toast("منبع به جایگاه اختصاص یافت");
+      return;
+    }
+    var zoomControl = event.target.closest("[data-ms-zoom]");
+    if (zoomControl) {
+      var zoomAction = zoomControl.getAttribute("data-ms-zoom");
+      if (zoomAction === "in") zoomFactor = Math.min(1.45, +(zoomFactor + 0.1).toFixed(2));
+      else if (zoomAction === "out") zoomFactor = Math.max(0.65, +(zoomFactor - 0.1).toFixed(2));
+      else zoomFactor = 1;
+      resizePreview();
+      return;
+    }
     var action = event.target.closest("[data-ms-action]");
     if (action) { handleAction(action.getAttribute("data-ms-action")); return; }
     var preset = event.target.closest("[data-ms-preset]");
