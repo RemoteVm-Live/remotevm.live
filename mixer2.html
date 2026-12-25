@@ -5852,7 +5852,7 @@ async function mixer2CopyLink(inputId){
   msg("لینک کپی شد.");
  }catch(e){console.error("Clipboard copy failed",e);msg("کپی خودکار انجام نشد؛ لینک را دستی انتخاب و کپی کنید.")}
 }
-let sourcePoll=null,refreshInFlight=false,refreshQueued=false;
+let sourcePoll=null,sourceRefreshPromise=null,refreshQueued=false;
 function requestStreamIDs(timeout=3000){
  return new Promise((resolve,reject)=>{
   let origin;
@@ -5864,22 +5864,25 @@ function requestStreamIDs(timeout=3000){
   catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
  });
 }
-async function requestSources(){
- if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)return;
- if(refreshInFlight){refreshQueued=true;return}
- refreshInFlight=true;
- try{
-  do{
-   refreshQueued=false;
-   const results=await Promise.allSettled([requestStreamIDs(),requestGuestList()]);
-   const failures=results.filter(item=>item.status==="rejected");
-   resourceState.lastSync=Date.now();
-   resourceState.lastError=failures.length?failures.map(item=>item.reason?.message||"خطای دریافت داده").join("؛ "):null;
-  }while(refreshQueued);
- }finally{
-  refreshInFlight=false;
-  render();
- }
+function requestSources(){
+ if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)return Promise.resolve(false);
+ if(sourceRefreshPromise){refreshQueued=true;return sourceRefreshPromise}
+ sourceRefreshPromise=(async()=>{
+  try{
+   do{
+    refreshQueued=false;
+    const results=await Promise.allSettled([requestStreamIDs(),requestGuestList()]);
+    const failures=results.filter(item=>item.status==="rejected");
+    resourceState.lastSync=Date.now();
+    resourceState.lastError=failures.length?failures.map(item=>item.reason?.message||"خطای دریافت داده").join("؛ "):null;
+   }while(refreshQueued);
+   return !resourceState.lastError;
+  }finally{
+   sourceRefreshPromise=null;
+   render();
+  }
+ })();
+ return sourceRefreshPromise;
 }
 function engineReady(){
  let hint=$("#m2Hint"),status=$("#m2Status");
