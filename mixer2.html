@@ -1279,7 +1279,8 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 #m2LinksCard .m2-scene-options label{margin:0}
 #m2LinksCard .note{line-height:1.7}
 @media(max-width:560px){#m2LinksCard .m2-link-actions{grid-template-columns:minmax(0,1fr) auto}#m2LinksCard .m2-open-link{grid-column:1/-1;text-align:center}}
-</style></head>
+</style>	<link rel="stylesheet" href="./mixer2-studio.css">
+</head>
 <body><div id="mixer2" lang="fa" dir="rtl">
 <header><div class="brand"><span class="mark">▣</span><span>استودیوی تصویری مدرس<span class="sub">مدیریت منابع و چیدمان کلاس</span></span></div><div style="display:flex;gap:7px;align-items:center"><span class="status" id="m2Status">در انتظار اتصال</span><button id="m2Theme">پوسته</button><button id="m2Back">بازگشت</button></div></header>
 <main><h1>فضای کاری استودیو</h1><div class="muted" id="m2Room">منابع تصویری را انتخاب و چیدمان موردنظر را اعمال کنید.</div>
@@ -5917,5 +5918,6 @@ $("#m2Back").onclick=()=>{if(confirm("برای خروج از استودیو صف
 try{let t=localStorage.getItem("rv3-mixer2-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}
 const p=new URLSearchParams(location.search);if(p.has("room")||p.has("r")||p.has("dir")||p.has("director"))activate();
 })();
-</script></body>
+</script><script src="./mixer2-studio.js"></script>
+</body>
 </html>
