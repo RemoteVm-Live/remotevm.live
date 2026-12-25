@@ -1237,7 +1237,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 #mixer2 #m2Mount #canvas{display:none!important}
 #mixer2 .hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;background:#10221d66;pointer-events:none;font-size:12px}.hint.off{display:none!important}
 #mixer2 .actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}#mixer2 .actions>div{display:flex;gap:6px;flex-wrap:wrap}
-#mixer2 .side{display:flex;flex-direction:column;gap:1px}
+#mixer2 .side{display:flex;flex-direction:column;gap:1px;min-width:0;position:relative}#mixer2{--m2-sidebar-width:300px;--m2-rail-width:64px}#mixer2 .grid{grid-template-columns:minmax(0,1fr) var(--m2-sidebar-width);transition:grid-template-columns .28s ease}#mixer2 .m2-sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;margin-bottom:8px;border:1px solid var(--m2-line);border-radius:12px;background:var(--m2-surface)}#mixer2 .m2-sidebar-title{font-weight:850;font-size:13px}#mixer2 .m2-sidebar-toggle{width:34px;height:34px;min-width:34px;padding:0!important;display:grid;place-items:center;border-radius:9px!important;color:var(--m2-muted)!important}#mixer2 .m2-sidebar-toggle svg{width:18px;height:18px}#mixer2 .m2-sidebar-rail{display:none;flex-direction:column;align-items:center;gap:9px;padding:9px 5px;border:1px solid var(--m2-line);border-radius:14px;background:var(--m2-surface);position:sticky;top:82px}#mixer2 .m2-rail-button{position:relative;width:44px;height:44px;min-width:44px;padding:0!important;margin:0!important;display:grid;place-items:center;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;color:var(--m2-muted)!important;box-shadow:none!important}#mixer2 .m2-rail-button svg{width:21px;height:21px;stroke:currentColor}#mixer2 .m2-rail-button:hover,#mixer2 .m2-rail-button:focus-visible{background:var(--m2-soft2)!important;color:var(--m2-accent)!important;transform:none!important}#mixer2 .m2-rail-button:after{content:attr(data-tooltip);position:absolute;left:calc(100% + 11px);top:50%;transform:translate(-4px,-50%);z-index:90;width:max-content;max-width:230px;padding:8px 11px;border:1px solid var(--m2-line);border-radius:9px;background:var(--m2-text);color:var(--m2-surface);font:600 11px/1.7 Vazirmatn,Tahoma,sans-serif;white-space:normal;text-align:right;direction:rtl;opacity:0;visibility:hidden;pointer-events:none;box-shadow:0 8px 24px #0002;transition:opacity .16s ease,transform .16s ease,visibility .16s}#mixer2 .m2-rail-button:hover:after,#mixer2 .m2-rail-button:focus-visible:after{opacity:1;visibility:visible;transform:translate(0,-50%)}#mixer2 .m2-rail-button:before{content:"";position:absolute;left:calc(100% + 5px);top:50%;border:6px solid transparent;border-left:0;border-right-color:var(--m2-text);opacity:0;visibility:hidden}#mixer2 .m2-rail-button:hover:before,#mixer2 .m2-rail-button:focus-visible:before{opacity:1;visibility:visible}#mixer2.sidebar-collapsed .grid{--m2-sidebar-width:var(--m2-rail-width)}#mixer2.sidebar-collapsed .m2-sidebar-head{display:none}#mixer2.sidebar-collapsed .m2-sidebar-content{display:none}#mixer2.sidebar-collapsed .m2-sidebar-rail{display:flex}#mixer2.sidebar-collapsed .side{gap:0}#mixer2.sidebar-collapsed .m2-rail-button[aria-current="true"]{background:color-mix(in srgb,var(--m2-accent) 13%,var(--m2-surface))!important;color:var(--m2-accent)!important;border-color:color-mix(in srgb,var(--m2-accent) 28%,transparent)!important}#mixer2 .m2-sidebar-card{scroll-margin-top:82px}
 #mixer2 .sources{display:flex;flex-direction:column;gap:7px;max-height:280px;overflow:auto}
 #mixer2 .source{text-align:right!important;width:100%;background:var(--m2-soft)!important;font-size:11px}
 #mixer2 .source.active{border-color:var(--m2-accent);background:color-mix(in srgb,var(--m2-accent) 9%,var(--m2-surface))!important}
@@ -1256,8 +1256,8 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 #welcomeWindow input{width:100%!important;height:42px!important;margin:5px 0 12px!important;padding:0 10px!important;border:1px solid var(--m2-line)!important;border-radius:9px!important;background:var(--m2-soft)!important;color:var(--m2-text)!important}
 #welcomeWindow button{background:var(--m2-accent)!important;color:white!important;border:0!important;border-radius:9px!important;padding:10px 15px!important;font-family:inherit!important}#welcomeWindow .footer{display:none!important}
 #sources,#col1,#container,#containerMenu0,#containerMenu2,#chatModule,#chatModuleButton{position:fixed!important;left:-10000px!important;top:0!important;width:2px!important;height:2px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
-@media(max-width:900px){#mixer2 .grid{grid-template-columns:1fr}#mixer2 .side{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
-@media(max-width:580px){#mixer2 header{height:58px;padding:0 10px}#mixer2 main{padding:12px 10px}#mixer2 h1{font-size:18px}#mixer2 .grid{display:flex;flex-direction:column}#mixer2 .side{display:flex;width:100%}#mixer2 .templates{grid-template-columns:repeat(2,minmax(0,1fr))}#mixer2 .stage{min-height:185px}#mixer2 .footer{flex-direction:column}#welcomeWindow .center-content{margin:5vh auto!important;padding:18px!important}}
+@media(max-width:900px){#mixer2 .grid{grid-template-columns:minmax(0,1fr) var(--m2-sidebar-width)}#mixer2 .side{display:flex;flex-direction:column}#mixer2 .m2-sidebar-content{min-width:0}}
+@media(max-width:580px){#mixer2 header{height:58px;padding:0 10px}#mixer2 main{padding:12px 10px}#mixer2 h1{font-size:18px}#mixer2 .grid{display:flex;flex-direction:column}#mixer2 .side{display:flex;width:100%}#mixer2.sidebar-collapsed .grid{display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:start}#mixer2.sidebar-collapsed .side{width:58px}#mixer2 .m2-sidebar-rail{position:sticky;top:70px}#mixer2 .m2-rail-button:after,#mixer2 .m2-rail-button:before{display:none}#mixer2 .templates{grid-template-columns:repeat(2,minmax(0,1fr))}#mixer2 .stage{min-height:185px}#mixer2 .footer{flex-direction:column}#welcomeWindow .center-content{margin:5vh auto!important;padding:18px!important}}
 @media(prefers-reduced-motion:reduce){#mixer2 *{transition:none!important;animation:none!important}}
 </style><style id="mixer2-functional-upgrade">
 #m2LinksCard .m2-link-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#d8dee8)}
@@ -1285,8 +1285,8 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 <button class="template" data-layout="split"><b>◫</b>دو قاب کنار هم<small>تقسیم مساوی تصویر</small></button>
 <button class="template" data-layout="grid"><b>▦</b>چهار قاب<small>چیدمان شبکه‌ای</small></button><button class="template" data-layout="guests"><b>▦</b>چهار مهمان<small>چهار منبع مهمان بدون قاب مدرس</small></button>
 <button class="template" data-layout="pip"><b>▣</b>تصویر در تصویر<small>قاب کوچک روی محتوا</small></button></div></div></section>
-<aside class="side"><div class="card"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منابع متصل در این فهرست نمایش داده می‌شوند.</p></div>
-<div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"></div><p class="note">منبع را از منوی هر جایگاه انتخاب کنید. سطل همان کارت فقط جایگاه را آزاد می‌کند.</p></div>
+<aside class="side" id="m2Sidebar"><div class="m2-sidebar-head"><span class="m2-sidebar-title">تنظیمات استودیو</span><button type="button" class="m2-sidebar-toggle" id="m2SidebarCollapse" aria-label="بستن نوار تنظیمات" aria-expanded="true" aria-controls="m2SidebarContent" title="جمع‌کردن تنظیمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button></div><nav class="m2-sidebar-rail" aria-label="میانبرهای تنظیمات"><button type="button" class="m2-rail-button" data-sidebar-target="m2SourcesCard" data-tooltip="منابع تصویری اتاق" data-section="sources" aria-label="باز کردن منابع تصویری اتاق" title="منابع تصویری اتاق"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3zM7 10h5M7 14h3"/></svg></button><button type="button" class="m2-rail-button" data-sidebar-target="m2SlotsCard" data-tooltip="جایگاه‌های منابع" data-section="slots" aria-label="باز کردن جایگاه‌های منابع" title="جایگاه‌های منابع"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button><button type="button" class="m2-rail-button" data-sidebar-target="m2LinksCard" data-tooltip="لینک‌های اتاق" data-section="links" aria-label="باز کردن لینک‌های اتاق" title="لینک‌های اتاق"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0"/><path d="m14 10.5 1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0"/><path d="m8.5 15 7-7"/></svg></button></nav><div class="m2-sidebar-content" id="m2SidebarContent"><div class="card m2-sidebar-card" id="m2SourcesCard"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منابع متصل در این فهرست نمایش داده می‌شوند.</p></div>
+<div class="card m2-sidebar-card" id="m2SlotsCard"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"></div><p class="note">منبع را از منوی هر جایگاه انتخاب کنید. سطل همان کارت فقط جایگاه را آزاد می‌کند.</p></div>
 <div class="card" id="m2LinksCard">
  <div class="head"><span>لینک‌های اتاق</span><span class="muted" id="m2LinkRoom">پس از ورود فعال می‌شود</span></div>
  <div class="m2-link-block">
@@ -1300,7 +1300,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
   
   <p class="note">لینک Scene را در Browser Source نرم‌افزار OBS قرار دهید؛ این لینک برای دعوت مهمان نیست.</p>
  </div>
-</div></aside></div>
+</div></div></aside></div>
 <div class="footer"><span>موتور نشست و منطق مدیریت منابع در همین فایل مستقل تعبیه شده‌اند.</span><span>اتصال خودکار از داخل کلاس و ساخت خودکار صحنه در این فاز فعال نیست.</span></div></main><div id="m2Toast" class="toast" role="status" aria-live="polite"></div></div>
 	<div class="col" id="sources">
 		<div id="col2" ondrop="dropRemove(event)" ondragover="allowDrop(event)" ondragenter="dragenter(event)" ondragleave="dragleave(event)">
@@ -5492,6 +5492,16 @@ const $=s=>document.querySelector(s); const queryAll=s=>Array.from(document.quer
 let activeLayout="teacher";
 const msg=t=>{let e=$("#m2Toast");e.textContent=t;e.classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove("show"),2200)};
 function sources(){return Array.from(new Set((Array.isArray(streamIDs)?streamIDs:[]).map(String)))}
+const sidebarKey="rv3-mixer2-sidebar";
+function sidebarStatus(section){
+ if(section==="sources"){const count=sources().length;return count?count+" منبع شناسایی‌شده":"در انتظار دریافت منبع"}
+ if(section==="slots"){const count=Object.keys(guestPositions||{}).filter(k=>Number(k)>=1&&Number(k)<=5&&guestPositions[k]).length;return count+" جایگاه تخصیص‌یافته از ۵"}
+ const ready=!!(typeof roomname!=="undefined"&&roomname&&String(roomname)!=="false");return ready?"لینک‌ها آماده ساخت":"پس از ورود به اتاق فعال می‌شود";
+}
+function updateSidebarTooltips(){queryAll(".m2-rail-button").forEach(button=>{const label=button.dataset.tooltip.split(" · ")[0];button.dataset.tooltip=label+" · "+sidebarStatus(button.dataset.section);button.title=button.dataset.tooltip;});}
+function setSidebarCollapsed(collapsed,persist=true){const shell=$("#mixer2"),button=$("#m2SidebarCollapse");if(!shell||!button)return;shell.classList.toggle("sidebar-collapsed",collapsed);button.setAttribute("aria-expanded",String(!collapsed));button.setAttribute("aria-label",collapsed?"نوار تنظیمات بسته است":"بستن نوار تنظیمات");button.title=collapsed?"نوار تنظیمات بسته است":"جمع‌کردن تنظیمات";button.innerHTML=collapsed?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>';if(persist){try{localStorage.setItem(sidebarKey,collapsed?"closed":"open")}catch(e){}}}
+function openSidebarFor(target){setSidebarCollapsed(false);queryAll(".m2-rail-button").forEach(button=>button.setAttribute("aria-current",String(button.dataset.sidebarTarget===target)));requestAnimationFrame(()=>{const card=$("#"+target);if(card)card.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"})});}
+function initSidebar(){const collapse=$("#m2SidebarCollapse");if(collapse)collapse.addEventListener("click",()=>setSidebarCollapsed(!$("#mixer2").classList.contains("sidebar-collapsed")));queryAll(".m2-rail-button").forEach(button=>button.addEventListener("click",()=>openSidebarFor(button.dataset.sidebarTarget)));let state="open";try{state=localStorage.getItem(sidebarKey)||"open"}catch(e){}setSidebarCollapsed(state==="closed",false);updateSidebarTooltips();}
 function slotOwner(n){return guestPositions[n+1]||null}
 function render(){
  const box=$("#m2Sources"),slots=$("#m2Slots");if(!box||!slots)return;
@@ -5573,7 +5583,7 @@ async function mixer2BuildRoomLinks(){
  [openGuest,openScene].forEach(a=>{if(a){a.classList.toggle("disabled",!ready);a.setAttribute("aria-disabled",String(!ready));a.removeAttribute("href")}});
  if(!ready){
   if(guestInput)guestInput.value="";if(sceneInput)sceneInput.value="";
-  if(roomLabel)roomLabel.textContent="پس از ورود فعال می‌شود";
+  if(roomLabel)roomLabel.textContent="پس از ورود فعال می‌شود";updateSidebarTooltips();
   return;
  }
  const base=mixer2BaseURL(),room=encodeURIComponent(rid);
@@ -5585,7 +5595,7 @@ async function mixer2BuildRoomLinks(){
   guest+="&password="+pass;scene+="&password="+pass;
  }
  if(guestInput)guestInput.value=guest;if(sceneInput)sceneInput.value=scene;
- if(roomLabel)roomLabel.textContent="اتاق: "+rid;
+ if(roomLabel)roomLabel.textContent="اتاق: "+rid;updateSidebarTooltips();
  if(openGuest){openGuest.href=guest;openGuest.classList.remove("disabled");openGuest.setAttribute("aria-disabled","false")}
  if(openScene){openScene.href=scene;openScene.classList.remove("disabled");openScene.setAttribute("aria-disabled","false")}
 }
@@ -5608,7 +5618,7 @@ function requestSources(){
 function engineReady(){
  let hint=$("#m2Hint"),status=$("#m2Status");
  if(hint)hint.classList.add("off");
- if(status)status.textContent="موتور تصویری آماده است";
+ if(status)status.textContent="موتور تصویری آماده است";updateSidebarTooltips();
  requestSources();
  if(sourcePoll===null)sourcePoll=setInterval(requestSources,2500);
 }
@@ -5616,12 +5626,13 @@ function engineFailed(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hin
 function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");mixer2BuildRoomLinks();render()}
 window.mixer2Activate=activate;window.mixer2EngineLoaded=engineReady;window.mixer2EngineFailed=engineFailed;window.mixer2RenderSources=render;
 
+initSidebar();
 $("#m2GuestBroadcast").addEventListener("change",mixer2BuildRoomLinks);
 $("#m2CopyGuest").addEventListener("click",()=>mixer2CopyLink("#m2GuestLink"));
 $("#m2CopyScene").addEventListener("click",()=>mixer2CopyLink("#m2SceneLink"));
 queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
-function refresh(){requestSources();msg("درخواست تازه‌سازی منابع ارسال شد.")}
+function refresh(){requestSources();msg("درخواست تازه‌سازی منابع ارسال شد.");updateSidebarTooltips()}
 $("#m2Refresh").onclick=refresh;$("#m2Refresh2").onclick=refresh;
 $("#m2Director").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:false,layout:currentLayout},new URL(iframe.src,location.href).origin)};
 $("#m2Preview").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:true,layout:currentLayout},new URL(iframe.src,location.href).origin)};
