@@ -5600,7 +5600,12 @@ function settings() {
 const $=s=>document.querySelector(s); const queryAll=s=>Array.from(document.querySelectorAll(s));
 let activeLayout="teacher";
 const msg=t=>{let e=$("#m2Toast");e.textContent=t;e.classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove("show"),2200)};
-function sources(){return Array.from(new Set((Array.isArray(streamIDs)?streamIDs:[]).map(String)))}
+const resourceState={streamIDs:new Set(),labels:new Map(),guestList:{},lastSync:null,lastError:null};
+function sources(){
+ const ids=new Set((Array.isArray(streamIDs)?streamIDs:[]).map(String));
+ Object.values(guestPositions||{}).forEach(id=>{if(typeof id==="string"&&id)ids.add(id)});
+ return Array.from(ids);
+}
 const sidebarKey="rv3-mixer2-sidebar";
 function sidebarStatus(section){
  if(section==="sources"){const count=sources().length;return count?count+" منبع شناسایی‌شده":"در انتظار دریافت منبع"}
@@ -5645,37 +5650,71 @@ function requestGuestList(timeout=3000){
   catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
  });
 }
+function normalizeStreamIDs(value){
+ if(Array.isArray(value))return value;
+ if(value&&typeof value==="object")return Object.keys(value);
+ return [];
+}
+function syncStreamIDs(value){
+ const next=Array.from(new Set(normalizeStreamIDs(value).filter(id=>typeof id==="string"&&id&&id!=="undefined"&&id!=="false").map(String)));
+ streamIDs=next;
+ resourceState.streamIDs=new Set(next);
+ const now=Date.now();
+ next.forEach(id=>sourceSeen.set(id,now));
+ for(const [id,seen] of sourceSeen){
+  if(now-seen>30000&&!Object.values(guestPositions||{}).includes(id))sourceSeen.delete(id);
+ }
+ render();
+}
 function syncGuestPositions(guestList){
- if(!guestList||typeof guestList!=="object"||Array.isArray(guestList))return false;
- const next={};
- Object.entries(guestList).forEach(([slot,guest])=>{
-  const n=Number(slot),stream=typeof guest==="string"?guest:guest&&guest.streamID;
-  if(Number.isInteger(n)&&n>=1&&n<=5&&typeof stream==="string"&&stream.length)next[n]=stream;
+ if(!guestList||typeof guestList!=="object")return false;
+ const entries=Array.isArray(guestList)?guestList.map((guest,index)=>[String(index+1),guest]):Object.entries(guestList);
+ const next={},labels=new Map();
+ entries.forEach(([slot,guest])=>{
+  const n=Number(slot),stream=typeof guest==="string"?guest:guest&&(guest.streamID||guest.streamId||guest.id);
+  if(Number.isInteger(n)&&n>=1&&n<=5&&typeof stream==="string"&&stream.length){
+   next[n]=stream;
+   const label=guest&&typeof guest==="object"&&(guest.label||guest.name||guest.displayName);
+   if(label)labels.set(stream,String(label));
+  }
  });
  Object.keys(guestPositions).forEach(key=>delete guestPositions[key]);
  Object.assign(guestPositions,next);
+ resourceState.guestList=guestList;
+ resourceState.labels=labels;
+ const now=Date.now();
+ Object.values(next).forEach(id=>sourceSeen.set(id,now));
  render();
+ return true;
+}
+function settlePending(cib,kind,value,error){
+ if(!cib||!pendingCallbacks.has(cib))return false;
+ const pending=pendingCallbacks.get(cib);
+ if(kind&&pending.kind!==kind)return false;
+ clearTimeout(pending.timer);pendingCallbacks.delete(cib);
+ if(error)pending.reject(error);else pending.resolve(value);
  return true;
 }
 function handleAdapterMessage(e){
  if(typeof iframe==="undefined"||e.source!==iframe.contentWindow||!e.data||typeof e.data!=="object")return;
- const data=e.data;
- if(data.guestList&&typeof data.guestList==="object"){
-  syncGuestPositions(data.guestList);
-  if(data.cib&&pendingCallbacks.has(data.cib)){
-   const pending=pendingCallbacks.get(data.cib);
-   if(pending.kind==="guestList"){
-    clearTimeout(pending.timer);pendingCallbacks.delete(data.cib);pending.resolve(data.guestList);
-   }
-  }
-  return;
+ const data=e.data,callback=data.callback&&typeof data.callback==="object"?data.callback:null;
+ const cib=data.cib||(callback&&callback.cib);
+ const result=callback&&Object.prototype.hasOwnProperty.call(callback,"result")?callback.result:data.result;
+ const guestList=data.guestList||(result&&typeof result==="object"&&(result.guestList||result));
+ const ids=data.streamIDs||(result&&typeof result==="object"&&result.streamIDs);
+ if(ids&&(Array.isArray(ids)||typeof ids==="object")){
+  syncStreamIDs(ids);
+  settlePending(cib,"streamIDs",ids);
  }
- if(data.cib&&pendingCallbacks.has(data.cib)){
-  const pending=pendingCallbacks.get(data.cib);
+ if(guestList&&typeof guestList==="object"&&(data.guestList||callback)){
+  syncGuestPositions(guestList);
+  settlePending(cib,"guestList",guestList);
+ }
+ if(cib&&pendingCallbacks.has(cib)){
+  const pending=pendingCallbacks.get(cib);
   if(pending.kind==="command"){
-   clearTimeout(pending.timer);pendingCallbacks.delete(data.cib);
-   if(data.error===true||data.result===false)pending.reject(new Error(data.message||("موتور فرمان "+pending.action+" را نپذیرفت.")));
-   else pending.resolve(data);
+   const failed=data.error===true||callback?.error===true||result===false||result==="fail";
+   settlePending(cib,"command",data,failed?new Error(data.message||callback?.message||("موتور فرمان "+pending.action+" را نپذیرفت.")):null);
   }
  }
 }
@@ -5683,9 +5722,10 @@ window.addEventListener("message",handleAdapterMessage);
 function render(){
  const box=$("#m2Sources"),slots=$("#m2Slots");if(!box||!slots)return;
  const items=sources();box.replaceChildren();slots.replaceChildren();
+ const status=$("#m2Status");if(status)status.textContent=resourceState.lastError?"خطا در همگام‌سازی منابع":resourceState.lastSync?"آخرین همگام‌سازی: "+new Date(resourceState.lastSync).toLocaleTimeString("fa-IR"):"در انتظار دریافت وضعیت موتور";
  if(!items.length){const note=document.createElement("div");note.className="note";note.textContent="هنوز منبع تصویری دریافت نشده است.";box.append(note)}
  items.forEach(id=>{
-  const label=document.createElement("span");label.className="source";label.textContent=id;box.append(label);
+  const label=document.createElement("span");label.className="source";label.textContent=resourceState.labels.get(id)||id;label.title=resourceState.labels.has(id)?id:"شناسه منبع";box.append(label);
  });
  for(let n=0;n<=4;n++){
   const owner=slotOwner(n),busy=pendingSlots.has(n),card=document.createElement("div");card.className="m2-slot-card"+(owner?" occupied":"");
@@ -5812,14 +5852,34 @@ async function mixer2CopyLink(inputId){
   msg("لینک کپی شد.");
  }catch(e){console.error("Clipboard copy failed",e);msg("کپی خودکار انجام نشد؛ لینک را دستی انتخاب و کپی کنید.")}
 }
-let sourcePoll=null;
-function requestSources(){
+let sourcePoll=null,refreshInFlight=false,refreshQueued=false;
+function requestStreamIDs(timeout=3000){
+ return new Promise((resolve,reject)=>{
+  let origin;
+  try{origin=engineOrigin()}catch(e){reject(e);return}
+  const cib=nextCallbackId("stream-ids");
+  const timer=setTimeout(()=>{pendingCallbacks.delete(cib);reject(new Error("فهرست منابع از موتور دریافت نشد."))},timeout);
+  pendingCallbacks.set(cib,{kind:"streamIDs",resolve,reject,timer});
+  try{iframe.contentWindow.postMessage({getStreamIDs:true,cib},origin)}
+  catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
+ });
+}
+async function requestSources(){
  if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)return;
+ if(refreshInFlight){refreshQueued=true;return}
+ refreshInFlight=true;
  try{
-  const origin=new URL(iframe.src,location.href).origin;
-  iframe.contentWindow.postMessage({getStreamIDs:true,cib:nextCallbackId("stream-ids")},origin);
-  requestGuestList().catch(e=>console.warn("Guest list refresh failed",e));
- }catch(e){console.error("Source refresh failed",e)}
+  do{
+   refreshQueued=false;
+   const results=await Promise.allSettled([requestStreamIDs(),requestGuestList()]);
+   const failures=results.filter(item=>item.status==="rejected");
+   resourceState.lastSync=Date.now();
+   resourceState.lastError=failures.length?failures.map(item=>item.reason?.message||"خطای دریافت داده").join("؛ "):null;
+  }while(refreshQueued);
+ }finally{
+  refreshInFlight=false;
+  render();
+ }
 }
 function engineReady(){
  let hint=$("#m2Hint"),status=$("#m2Status");
@@ -5838,7 +5898,13 @@ $("#m2CopyGuest").addEventListener("click",()=>mixer2CopyLink("#m2GuestLink"));
 $("#m2CopyScene").addEventListener("click",()=>mixer2CopyLink("#m2SceneLink"));
 queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
-function refresh(){requestSources();msg("درخواست تازه‌سازی منابع ارسال شد.");updateSidebarTooltips()}
+async function refresh(){
+ msg("در حال دریافت وضعیت منابع از موتور…");
+ await requestSources();
+ const ok=!!resourceState.lastSync&&!resourceState.lastError;
+ msg(ok?"فهرست منابع و جایگاه‌ها همگام شد.":resourceState.lastError||"پاسخ معتبر از موتور دریافت نشد.");
+ updateSidebarTooltips();
+}
 $("#m2Refresh").onclick=refresh;$("#m2Refresh2").onclick=refresh;
 $("#m2Director").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:false,layout:currentLayout},new URL(iframe.src,location.href).origin)};
 $("#m2Preview").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:true,layout:currentLayout},new URL(iframe.src,location.href).origin)};
