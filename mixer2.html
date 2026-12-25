@@ -2872,7 +2872,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 			additional2+="&novice";
 		}
 	
-		if (showDirector){
+		if (showDirector && !urlParams.has("showdirector")){
 			additional2+="&showdirector";
 		} 
 		
