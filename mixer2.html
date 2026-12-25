@@ -1214,6 +1214,40 @@
 .m2-slot-card .m2-slot-clear{position:absolute;inset-inline-end:6px;top:6px;display:grid;place-items:center;width:24px;height:24px;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:5px;color:#d65b60;background:transparent;cursor:pointer}
 .m2-slot-card .m2-slot-clear:hover{background:#d65b6022}
 .m2-slot-card :focus-visible{outline:2px solid var(--m2-accent,#087f78);outline-offset:2px}
+
+/* Classroom resource desk */
+#mixer2 .m2-resource-summary{font-size:.78rem;margin:-4px 0 12px}
+#mixer2 .m2-resource-metrics{display:flex;gap:8px;flex-wrap:wrap;margin:-3px 0 12px}
+#mixer2 .m2-resource-metrics span{display:flex;gap:6px;align-items:center;padding:6px 9px;border-radius:9px;background:var(--surface-2,#f1f5f9);font-size:.76rem}
+#mixer2 .m2-resource-metrics b{font-variant-numeric:tabular-nums}
+#mixer2 .sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+#mixer2 .m2-resource-card{min-width:0;padding:11px;border:1px solid var(--line,#dbe2ea);border-radius:12px;background:var(--surface,#fff);transition:border-color .15s,box-shadow .15s}
+#mixer2 .m2-resource-card.dragging,#mixer2 .m2-slot-card.dragging{opacity:.48}
+#mixer2 .m2-resource-top{display:flex;align-items:center;gap:9px;min-width:0}
+#mixer2 .m2-resource-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:var(--surface-2,#eef2f7);font-weight:800}
+#mixer2 .m2-resource-identity{display:grid;min-width:0;gap:3px;flex:1}
+#mixer2 .m2-resource-identity strong,#mixer2 .m2-slot-body strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem}
+#mixer2 .m2-resource-identity small,#mixer2 .m2-slot-body small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted,#64748b);font-size:.68rem;direction:ltr;text-align:right}
+#mixer2 .m2-source-state{font-size:.68rem;color:#16845b;white-space:nowrap}
+#mixer2 .m2-resource-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+#mixer2 .m2-resource-slot{font-size:.72rem;color:var(--muted,#64748b)}
+#mixer2 .m2-resource-target{max-width:130px}
+#mixer2 .m2-empty-state{padding:15px;border:1px dashed var(--line,#cbd5e1);border-radius:11px;color:var(--muted,#64748b);font-size:.82rem;text-align:center}
+#mixer2 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+#mixer2 .m2-slot-card{min-width:0;padding:11px;border:1px dashed var(--line,#cbd5e1);border-radius:12px;background:var(--surface,#fff);transition:border-color .15s,background .15s,transform .15s}
+#mixer2 .m2-slot-card.occupied{border-style:solid}
+#mixer2 .m2-slot-card.drop-target{border-color:var(--accent,#2563eb);background:var(--accent-soft,#eff6ff);transform:translateY(-2px)}
+#mixer2 .m2-slot-card.pending{opacity:.65;pointer-events:none}
+#mixer2 .m2-slot-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#mixer2 .m2-slot-heading strong{font-size:.84rem}
+#mixer2 .m2-slot-state{font-size:.68rem;color:var(--muted,#64748b)}
+#mixer2 .m2-slot-body{display:grid;gap:4px;min-height:43px;align-content:center;margin:9px 0}
+#mixer2 .m2-slot-empty{font-size:.76rem;color:var(--muted,#94a3b8)}
+#mixer2 .m2-slot-actions{display:flex;gap:7px;align-items:center}
+#mixer2 .m2-slot-actions select{flex:1;min-width:0;width:100%}
+#mixer2 .m2-slot-clear{border:1px solid var(--line,#cbd5e1);border-radius:8px;padding:8px 10px;background:var(--surface-2,#f1f5f9);color:inherit;font:inherit;font-size:.74rem;white-space:nowrap}
+#mixer2 .m2-slot-clear:disabled,#mixer2 .m2-slot-select:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){#mixer2 .sources,#mixer2 .slots{grid-template-columns:1fr}}
 </style>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-Variable-font-face.css">
@@ -1393,8 +1427,8 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 </div><!-- .templates -->
 </div><!-- کارت الگوهای چیدمان -->
 </section>
-<aside class="side" id="m2Sidebar"><div class="m2-sidebar-head"><span class="m2-sidebar-title">تنظیمات استودیو</span><button type="button" class="m2-sidebar-toggle" id="m2SidebarCollapse" aria-label="بستن نوار تنظیمات" aria-expanded="true" aria-controls="m2SidebarContent" title="جمع‌کردن تنظیمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button></div><nav class="m2-sidebar-rail" aria-label="میانبرهای تنظیمات"><button type="button" class="m2-rail-button" data-sidebar-target="m2SourcesCard" data-tooltip="منابع تصویری اتاق" data-section="sources" aria-label="باز کردن منابع تصویری اتاق" title="منابع تصویری اتاق"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3zM7 10h5M7 14h3"/></svg></button><button type="button" class="m2-rail-button" data-sidebar-target="m2SlotsCard" data-tooltip="جایگاه‌های منابع" data-section="slots" aria-label="باز کردن جایگاه‌های منابع" title="جایگاه‌های منابع"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button><button type="button" class="m2-rail-button" data-sidebar-target="m2LinksCard" data-tooltip="لینک‌های اتاق" data-section="links" aria-label="باز کردن لینک‌های اتاق" title="لینک‌های اتاق"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0"/><path d="m14 10.5 1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0"/><path d="m8.5 15 7-7"/></svg></button></nav><div class="m2-sidebar-content" id="m2SidebarContent"><div class="card m2-sidebar-card" id="m2SourcesCard"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منابع متصل در این فهرست نمایش داده می‌شوند.</p></div>
-<div class="card m2-sidebar-card" id="m2SlotsCard"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"></div><p class="note">منبع را از منوی هر جایگاه انتخاب کنید. سطل همان کارت فقط جایگاه را آزاد می‌کند.</p></div>
+<aside class="side" id="m2Sidebar"><div class="m2-sidebar-head"><span class="m2-sidebar-title">تنظیمات استودیو</span><button type="button" class="m2-sidebar-toggle" id="m2SidebarCollapse" aria-label="بستن نوار تنظیمات" aria-expanded="true" aria-controls="m2SidebarContent" title="جمع‌کردن تنظیمات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button></div><nav class="m2-sidebar-rail" aria-label="میانبرهای تنظیمات"><button type="button" class="m2-rail-button" data-sidebar-target="m2SourcesCard" data-tooltip="منابع تصویری اتاق" data-section="sources" aria-label="باز کردن منابع تصویری اتاق" title="منابع تصویری اتاق"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3zM7 10h5M7 14h3"/></svg></button><button type="button" class="m2-rail-button" data-sidebar-target="m2SlotsCard" data-tooltip="جایگاه‌های منابع" data-section="slots" aria-label="باز کردن جایگاه‌های منابع" title="جایگاه‌های منابع"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></button><button type="button" class="m2-rail-button" data-sidebar-target="m2LinksCard" data-tooltip="لینک‌های اتاق" data-section="links" aria-label="باز کردن لینک‌های اتاق" title="لینک‌های اتاق"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0"/><path d="m14 10.5 1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0"/><path d="m8.5 15 7-7"/></svg></button></nav><div class="m2-sidebar-content" id="m2SidebarContent"><div class="card m2-sidebar-card" id="m2SourcesCard"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">همگام‌سازی</button></div><div class="muted m2-resource-summary" id="m2ResourceSummary">در انتظار دریافت اطلاعات از موتور</div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منابع متصل را می‌توانید مستقیماً روی جایگاه موردنظر بکشید یا از فهرست انتقال استفاده کنید.</p></div>
+<div class="card m2-sidebar-card" id="m2SlotsCard"><div class="head"><span>جایگاه‌های چیدمان فعال</span><span class="muted">مدیریت زنده</span></div><div class="m2-resource-metrics"><span>منابع متصل <b id="m2ConnectedCount">۰</b></span><span>جایگاه‌های تخصیص‌یافته <b id="m2AssignedCount">۰</b></span></div><div class="slots" id="m2Slots"></div><p class="note">برای جابه‌جایی، کارت یک منبع یا جایگاه اشغال‌شده را روی جایگاه مقصد بکشید. آزادسازی جایگاه اتصال مهمان را قطع نمی‌کند.</p></div>
 <div class="card" id="m2LinksCard">
  <div class="head"><span>لینک‌های اتاق</span><span class="muted" id="m2LinkRoom">پس از ورود فعال می‌شود</span></div>
  <div class="m2-link-block">
@@ -3292,20 +3326,9 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 			if (e.data.streamIDs && typeof e.data.streamIDs === "object") {
 				const received = Array.isArray(e.data.streamIDs) ? e.data.streamIDs : Object.keys(e.data.streamIDs);
 				const next = Array.from(new Set(received.filter(id => typeof id === "string" && id.length > 0 && id !== "undefined" && id !== "false")));
-				// A director snapshot may be incomplete while switching layouts.
-				// Keep recently observed sources through transient missing snapshots.
-				const now = Date.now();
-				for (const id of next) sourceSeen.set(id, now);
-				for (const [id, seen] of sourceSeen) {
-					if (now - seen > 30000 && !Object.values(guestPositions).includes(id)) sourceSeen.delete(id);
-				}
-				const merged = Array.from(sourceSeen.keys());
-				const changed = JSON.stringify(streamIDs) !== JSON.stringify(merged);
-				streamIDs = merged;
-				if (changed) {
-					updateList();
-				}
-				// Re-render even when stream IDs are unchanged: slot state may have changed.
+				const changed = JSON.stringify(streamIDs) !== JSON.stringify(next);
+				streamIDs = next;
+				if (changed) updateList();
 				if (typeof window.mixer2RenderSources === "function") window.mixer2RenderSources();
 			}
 			
@@ -3353,15 +3376,13 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 				
 				if (e.data.action === "slot-updated"){
 					for (var i in guestPositions){
-						if (guestPositions[i] === e.data.streamID){
+						if (guestPositions[i] === e.data.streamID || Number(i) === Number(e.data.value) && Number(e.data.value) > 0){
 							delete guestPositions[i];
 						}
 					}
-					if (Number(e.data.value)>0 && e.data.streamID) guestPositions[e.data.value] = e.data.streamID; // value is slot ID
-                    if(typeof window.mixer2RenderSources==="function") window.mixer2RenderSources();
-					if (updateOnSlotChange){
-						remoteActivate(false, lastLayoutRaw);
-					}
+					if (Number(e.data.value)>0 && e.data.streamID) guestPositions[e.data.value] = e.data.streamID;
+					if(typeof window.mixer2RenderSources==="function") window.mixer2RenderSources();
+					if (updateOnSlotChange) remoteActivate(false, lastLayoutRaw);
 				}
 			
 				if (e.data.action === "layout-updated"){
@@ -5604,7 +5625,7 @@ function sources(){return Array.from(new Set((Array.isArray(streamIDs)?streamIDs
 const sidebarKey="rv3-mixer2-sidebar";
 function sidebarStatus(section){
  if(section==="sources"){const count=sources().length;return count?count+" منبع شناسایی‌شده":"در انتظار دریافت منبع"}
- if(section==="slots"){const count=Object.keys(guestPositions||{}).filter(k=>Number(k)>=1&&Number(k)<=5&&guestPositions[k]).length;return count+" جایگاه تخصیص‌یافته از ۵"}
+ if(section==="slots"){const count=Object.keys(guestPositions||{}).filter(k=>Number(k)>=1&&Number(k)<=5&&guestPositions[k]).length;return count+" جایگاه تخصیص‌یافته"}
  const ready=!!(typeof roomname!=="undefined"&&roomname&&String(roomname)!=="false");return ready?"لینک‌ها آماده ساخت":"پس از ورود به اتاق فعال می‌شود";
 }
 function updateSidebarTooltips(){queryAll(".m2-rail-button").forEach(button=>{const label=button.dataset.tooltip.split(" · ")[0];button.dataset.tooltip=label+" · "+sidebarStatus(button.dataset.section);button.title=button.dataset.tooltip;});}
@@ -5615,6 +5636,19 @@ function slotOwner(n){return guestPositions[n+1]||null}
 const pendingSlots=new Set();
 const pendingCallbacks=new Map();
 let callbackSequence=0;
+let refreshInFlight=null;
+let refreshSequence=0;
+let lastAuthoritativeSlotSync=0;
+const resourceState={
+ engine:"connecting",
+ lastSync:null,
+ lastError:null,
+ sourceMeta:new Map(),
+ sourceIDs:[],
+ slotSnapshotValid:false,
+ activeOperation:null
+};
+window.mixer2ResourceState=resourceState;
 function engineOrigin(){
  if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)throw new Error("موتور تصویری در دسترس نیست.");
  return new URL(iframe.src,location.href).origin;
@@ -5623,7 +5657,11 @@ function nextCallbackId(prefix){
  callbackSequence+=1;
  return "m2-"+prefix+"-"+Date.now()+"-"+callbackSequence;
 }
-function sendEngineAction(action,target,value,timeout=3500){
+function postEngineMessage(message){
+ const origin=engineOrigin();
+ iframe.contentWindow.postMessage(message,origin);
+}
+function sendEngineAction(action,target,value,timeout=4500){
  return new Promise((resolve,reject)=>{
   let origin;
   try{origin=engineOrigin()}catch(e){reject(e);return}
@@ -5634,77 +5672,240 @@ function sendEngineAction(action,target,value,timeout=3500){
   catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
  });
 }
-function requestGuestList(timeout=3000){
+function requestEngineSnapshot(kind,timeout=4500){
  return new Promise((resolve,reject)=>{
   let origin;
   try{origin=engineOrigin()}catch(e){reject(e);return}
-  const cib=nextCallbackId("guest-list");
-  const timer=setTimeout(()=>{pendingCallbacks.delete(cib);reject(new Error("فهرست جایگاه‌ها از موتور دریافت نشد."))},timeout);
-  pendingCallbacks.set(cib,{kind:"guestList",resolve,reject,timer});
-  try{iframe.contentWindow.postMessage({getGuestList:true,cib},origin)}
+  const cib=nextCallbackId(kind);
+  const timer=setTimeout(()=>{pendingCallbacks.delete(cib);reject(new Error("پاسخ "+(kind==="guestList"?"فهرست مهمانان":"فهرست منابع")+" از موتور دریافت نشد."))},timeout);
+  pendingCallbacks.set(cib,{kind,resolve,reject,timer});
+  const message=kind==="guestList"?{getGuestList:true,cib}:{getStreamIDs:true,cib};
+  try{iframe.contentWindow.postMessage(message,origin)}
   catch(e){clearTimeout(timer);pendingCallbacks.delete(cib);reject(e)}
  });
 }
-function syncGuestPositions(guestList){
- if(!guestList||typeof guestList!=="object"||Array.isArray(guestList))return false;
- const next={};
- Object.entries(guestList).forEach(([slot,guest])=>{
-  const n=Number(slot),stream=typeof guest==="string"?guest:guest&&guest.streamID;
-  if(Number.isInteger(n)&&n>=1&&n<=5&&typeof stream==="string"&&stream.length)next[n]=stream;
- });
+function normalizeStreamIDs(value){
+ if(Array.isArray(value))return Array.from(new Set(value.map(item=>typeof item==="string"?item:(item&&String(item.streamID||item.id||""))).filter(Boolean)));
+ if(value&&typeof value==="object")return Array.from(new Set(Object.keys(value).filter(Boolean)));
+ return [];
+}
+function readGuestPayload(data){
+ if(!data||typeof data!=="object")return null;
+ if(data.guestList!==undefined)return data.guestList;
+ if(data.callback&&data.callback.result!==undefined){
+  const result=data.callback.result;
+  if(result&&typeof result==="object"&&result.guestList!==undefined)return result.guestList;
+  return result;
+ }
+ if(data.result&&typeof data.result==="object"&&data.result.guestList!==undefined)return data.result.guestList;
+ return null;
+}
+function normalizeGuestSnapshot(payload){
+ const slots={},meta=new Map();
+ let recognized=false;
+ const addRecord=(record,slotHint)=>{
+  if(record===null||record===undefined)return;
+  if(typeof record==="string"){
+   if(slotHint!==null&&slotHint!==undefined&&/^\d+$/.test(String(slotHint))){
+    const n=Number(slotHint);if(n>=1&&n<=5){slots[n]=record;recognized=true}
+   }
+   if(record)meta.set(record,{streamID:record,label:record});
+   return;
+  }
+  if(typeof record!=="object")return;
+  const stream=record.streamID||record.streamId||record.stream_id||record.id||record.guestID||record.guestId||record.uuid||record.UUID;
+  const label=record.label||record.name||record.displayName||record.display_name||record.guestName||record.username||record.title;
+  const slotValue=record.slot??record.slotID??record.slotId??record.slotNumber??record.slot_number??record.position??slotHint;
+  const id=stream?String(stream):"";
+  if(id)meta.set(id,{streamID:id,label:label?String(label):id,uuid:record.UUID||record.uuid||null,raw:record});
+  if(id&&slotValue!==null&&slotValue!==undefined&&/^\d+$/.test(String(slotValue))){
+   const n=Number(slotValue);
+   if(n>=1&&n<=5){slots[n]=id;recognized=true}
+  }
+ };
+ if(Array.isArray(payload)){
+  payload.forEach(item=>addRecord(item,null));
+ }else if(payload&&typeof payload==="object"){
+  if(Array.isArray(payload.guests))return normalizeGuestSnapshot(payload.guests);
+  if(payload.slots&&typeof payload.slots==="object")return normalizeGuestSnapshot(payload.slots);
+  Object.entries(payload).forEach(([key,value])=>{
+   if(/^[1-5]$/.test(key)){addRecord(value,key);recognized=true}
+   else addRecord(value,null);
+  });
+ }
+ return {slots,meta,recognized};
+}
+function syncGuestPositions(payload){
+ const snapshot=normalizeGuestSnapshot(payload);
+ snapshot.meta.forEach((value,key)=>resourceState.sourceMeta.set(key,value));
+ if(!snapshot.recognized)return false;
  Object.keys(guestPositions).forEach(key=>delete guestPositions[key]);
- Object.assign(guestPositions,next);
+ Object.assign(guestPositions,snapshot.slots);
+ resourceState.slotSnapshotValid=true;
+ lastAuthoritativeSlotSync=Date.now();
  render();
  return true;
 }
-function handleAdapterMessage(e){
- if(typeof iframe==="undefined"||e.source!==iframe.contentWindow||!e.data||typeof e.data!=="object")return;
- const data=e.data;
- if(data.guestList&&typeof data.guestList==="object"){
-  syncGuestPositions(data.guestList);
-  if(data.cib&&pendingCallbacks.has(data.cib)){
-   const pending=pendingCallbacks.get(data.cib);
-   if(pending.kind==="guestList"){
-    clearTimeout(pending.timer);pendingCallbacks.delete(data.cib);pending.resolve(data.guestList);
-   }
-  }
+function settleCallback(data){
+ if(!data||!data.cib||!pendingCallbacks.has(data.cib))return;
+ const pending=pendingCallbacks.get(data.cib);
+ clearTimeout(pending.timer);pendingCallbacks.delete(data.cib);
+ if(pending.kind==="command"){
+  const callbackResult=data.callback&&data.callback.result!==undefined?data.callback.result:(data.result!==undefined?data.result:undefined);
+  const failed=data.error===true||callbackResult===false||callbackResult==="false"||callbackResult==="fail"||callbackResult==="timeout";
+  if(failed)pending.reject(new Error(data.message||String(callbackResult||"موتور فرمان را نپذیرفت.")));
+  else pending.resolve(data);
   return;
  }
- if(data.cib&&pendingCallbacks.has(data.cib)){
-  const pending=pendingCallbacks.get(data.cib);
-  if(pending.kind==="command"){
-   clearTimeout(pending.timer);pendingCallbacks.delete(data.cib);
-   if(data.error===true||data.result===false)pending.reject(new Error(data.message||("موتور فرمان "+pending.action+" را نپذیرفت.")));
-   else pending.resolve(data);
-  }
+ if(pending.kind==="guestList"){
+  const payload=readGuestPayload(data);
+  if(payload===null){pending.reject(new Error("پاسخ موتور فاقد guestList معتبر است."));return}
+  syncGuestPositions(payload);
+  pending.resolve(payload);
+  return;
+ }
+ if(pending.kind==="streamIDs"){
+  const ids=normalizeStreamIDs(data.streamIDs!==undefined?data.streamIDs:(data.result!==undefined?data.result:null));
+  if(!ids.length&&data.streamIDs===undefined&&data.result===undefined){pending.reject(new Error("پاسخ موتور فاقد فهرست منابع است."));return}
+  resourceState.sourceIDs=ids;
+  streamIDs=ids.slice();
+  updateList();
+  render();
+  pending.resolve(ids);
  }
 }
+function handleAdapterMessage(e){
+ if(typeof iframe==="undefined"||!iframe||e.source!==iframe.contentWindow||!e.data||typeof e.data!=="object")return;
+ let expectedOrigin;
+ try{expectedOrigin=engineOrigin()}catch(error){return}
+ if(e.origin&&e.origin!==expectedOrigin)return;
+ const data=e.data;
+ if(data.streamIDs!==undefined){
+  const ids=normalizeStreamIDs(data.streamIDs);
+  resourceState.sourceIDs=ids;
+  streamIDs=ids.slice();
+  updateList();
+  render();
+ }
+ const guestPayload=readGuestPayload(data);
+ if(guestPayload!==null){
+  const snapshot=normalizeGuestSnapshot(guestPayload);
+  snapshot.meta.forEach((value,key)=>resourceState.sourceMeta.set(key,value));
+  if(snapshot.recognized)syncGuestPositions(guestPayload);
+ }
+ if(data.action==="slot-updated"){
+  const slot=Number(data.value),id=data.streamID?String(data.streamID):"";
+  Object.keys(guestPositions).forEach(key=>{if(guestPositions[key]===id||Number(key)===slot)delete guestPositions[key]});
+  if(id&&slot>=1&&slot<=5)guestPositions[slot]=id;
+  resourceState.slotSnapshotValid=false;
+  render();
+  window.clearTimeout(handleAdapterMessage.refreshTimer);
+  handleAdapterMessage.refreshTimer=setTimeout(()=>refreshResources({quiet:true}),180);
+ }
+ if(data.action==="guest-connected"||data.action==="director-connected"||data.action==="view-connection"||data.action==="push-connection"||data.action==="director-share"){
+  window.clearTimeout(handleAdapterMessage.refreshTimer);
+  handleAdapterMessage.refreshTimer=setTimeout(()=>refreshResources({quiet:true}),250);
+ }
+ settleCallback(data);
+}
 window.addEventListener("message",handleAdapterMessage);
+function sourceLabel(id){
+ const meta=resourceState.sourceMeta.get(String(id));
+ return meta&&meta.label&&meta.label!==String(id)?meta.label:String(id);
+}
+function sourceSlot(id){
+ const key=Object.keys(guestPositions).find(k=>guestPositions[k]===String(id));
+ return key?Number(key):null;
+}
+function activeLayoutSlots(type){
+ const definitions={
+  teacher:[0,1],content:[1],split:[0,1],grid:[0,1,2,3],guests:[1,2,3,4],pip:[1,0]
+ };
+ return Array.from(new Set(definitions[type]||definitions.teacher)).filter(n=>n>=0&&n<=4);
+}
+function createButton(label,className,onClick,disabled=false){
+ const button=document.createElement("button");button.type="button";button.className=className;button.textContent=label;button.disabled=disabled;button.addEventListener("click",onClick);return button;
+}
 function render(){
  const box=$("#m2Sources"),slots=$("#m2Slots");if(!box||!slots)return;
- const items=sources();box.replaceChildren();slots.replaceChildren();
- if(!items.length){const note=document.createElement("div");note.className="note";note.textContent="هنوز منبع تصویری دریافت نشده است.";box.append(note)}
- items.forEach(id=>{
-  const label=document.createElement("span");label.className="source";label.textContent=id;box.append(label);
- });
- for(let n=0;n<=4;n++){
-  const owner=slotOwner(n),busy=pendingSlots.has(n),card=document.createElement("div");card.className="m2-slot-card"+(owner?" occupied":"");
-  const title=document.createElement("span");title.className="m2-slot-title";title.textContent=n===0?"جایگاه مدرس (۰)":"جایگاه "+n;
-  const pick=document.createElement("select");pick.className="m2-slot-select";pick.setAttribute("aria-label","انتخاب منبع جایگاه "+n);
-  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=owner?"منبع انتخاب‌شده":"انتخاب منبع";placeholder.disabled=!!owner;pick.append(placeholder);
-  const choices=owner&&!items.includes(String(owner))?[...items,String(owner)]:items;
-  choices.forEach(id=>{const option=document.createElement("option");option.value=id;option.textContent=id;pick.append(option)});
-  pick.value=owner?String(owner):"";
-  pick.disabled=busy;
-  pick.onchange=()=>{if(pick.value)assign(n,pick.value)};
-  card.append(title,pick);
-  if(owner){
-   const clear=document.createElement("button");clear.type="button";clear.className="m2-slot-clear";clear.title="آزادسازی جایگاه";clear.setAttribute("aria-label","آزادسازی جایگاه "+n);clear.disabled=busy;
-   clear.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
-   clear.onclick=()=>assign(n,null);card.append(clear);
-  }
-  slots.append(card);
+ const ids=Array.from(new Set((Array.isArray(streamIDs)?streamIDs:resourceState.sourceIDs).map(String).filter(Boolean)));
+ resourceState.sourceIDs=ids.slice();
+ box.replaceChildren();
+ slots.replaceChildren();
+ const summary=$("#m2ResourceSummary");
+ const connected=$("#m2ConnectedCount");
+ const assigned=$("#m2AssignedCount");
+ if(connected)connected.textContent=String(ids.length);
+ const assignedCount=Object.keys(guestPositions||{}).filter(k=>Number(k)>=1&&Number(k)<=5&&guestPositions[k]).length;
+ if(assigned)assigned.textContent=String(assignedCount);
+ if(summary){
+  summary.textContent=resourceState.engine==="error"?"اتصال موتور نیازمند بررسی است":resourceState.lastSync?"آخرین همگام‌سازی: "+new Date(resourceState.lastSync).toLocaleTimeString("fa-IR"):"در انتظار دریافت اطلاعات از موتور";
  }
+ if(!ids.length){
+  const empty=document.createElement("div");empty.className="m2-empty-state";
+  empty.textContent=resourceState.engine==="connecting"?"در حال دریافت منابع اتاق…":"هنوز منبع متصلی دریافت نشده است.";
+  box.append(empty);
+ }
+ ids.forEach(id=>{
+  const card=document.createElement("article");card.className="m2-resource-card";card.draggable=true;card.dataset.streamId=id;
+  card.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/m2-stream-id",id);event.dataTransfer.effectAllowed="move";card.classList.add("dragging")});
+  card.addEventListener("dragend",()=>card.classList.remove("dragging"));
+  const top=document.createElement("div");top.className="m2-resource-top";
+  const avatar=document.createElement("span");avatar.className="m2-resource-avatar";avatar.textContent=(sourceLabel(id).trim()[0]||"م").toLocaleUpperCase("fa-IR");
+  const identity=document.createElement("div");identity.className="m2-resource-identity";
+  const name=document.createElement("strong");name.textContent=sourceLabel(id);
+  const sub=document.createElement("small");sub.textContent="شناسه: "+id;
+  identity.append(name,sub);top.append(avatar,identity);
+  const badge=document.createElement("span");badge.className="m2-source-state";badge.textContent="متصل";top.append(badge);
+  const current=sourceSlot(id);
+  const footer=document.createElement("div");footer.className="m2-resource-footer";
+  const status=document.createElement("span");status.className="m2-resource-slot";status.textContent=current?"جایگاه "+current:"بدون جایگاه";
+  const target=document.createElement("select");target.className="m2-resource-target";target.setAttribute("aria-label","انتقال "+sourceLabel(id)+" به جایگاه");
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="انتقال به…";target.append(placeholder);
+  activeLayoutSlots(activeLayout).forEach(index=>{const option=document.createElement("option");option.value=String(index);option.textContent="جایگاه "+(index+1);target.append(option)});
+  target.value="";
+  target.disabled=Array.from(pendingSlots).length>0;
+  target.addEventListener("change",()=>{if(target.value!=="")assign(Number(target.value),id);target.value=""});
+  footer.append(status,target);card.append(top,footer);box.append(card);
+ });
+ const used=activeLayoutSlots(activeLayout);
+ used.forEach(index=>{
+  const engineSlot=index+1,owner=slotOwner(index),busy=pendingSlots.has(index);
+  const card=document.createElement("article");card.className="m2-slot-card"+(owner?" occupied":"")+(busy?" pending":"");card.dataset.slotIndex=String(index);
+  card.addEventListener("dragover",event=>{event.preventDefault();card.classList.add("drop-target")});
+  card.addEventListener("dragleave",()=>card.classList.remove("drop-target"));
+  card.addEventListener("drop",event=>{
+   event.preventDefault();card.classList.remove("drop-target");
+   const id=event.dataTransfer.getData("text/m2-stream-id");
+   const from=event.dataTransfer.getData("text/m2-slot-index");
+   if(id)assign(index,id);
+   else if(from!=="")moveSlot(Number(from),index);
+  });
+  const heading=document.createElement("div");heading.className="m2-slot-heading";
+  const title=document.createElement("strong");title.textContent="جایگاه "+engineSlot;
+  const state=document.createElement("span");state.className="m2-slot-state";state.textContent=busy?"در حال تغییر":owner?"اشغال‌شده":"آزاد";
+  heading.append(title,state);
+  const body=document.createElement("div");body.className="m2-slot-body";
+  if(owner){
+   const ownerMeta=resourceState.sourceMeta.get(String(owner));
+   const label=document.createElement("strong");label.textContent=ownerMeta&&ownerMeta.label?ownerMeta.label:String(owner);
+   const id=document.createElement("small");id.textContent=String(owner);
+   body.append(label,id);
+   card.draggable=true;
+   card.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/m2-slot-index",String(index));event.dataTransfer.effectAllowed="move";card.classList.add("dragging")});
+   card.addEventListener("dragend",()=>card.classList.remove("dragging"));
+  }else{
+   const empty=document.createElement("span");empty.className="m2-slot-empty";empty.textContent="برای افزودن، منبع را اینجا بکشید";body.append(empty);
+  }
+  const actions=document.createElement("div");actions.className="m2-slot-actions";
+  const picker=document.createElement("select");picker.className="m2-slot-select";picker.setAttribute("aria-label","انتخاب منبع برای جایگاه "+engineSlot);
+  const opt=document.createElement("option");opt.value="";opt.textContent=owner?"جایگزینی منبع…":"انتخاب منبع…";picker.append(opt);
+  ids.forEach(id=>{const option=document.createElement("option");option.value=id;option.textContent=sourceLabel(id);picker.append(option)});
+  picker.disabled=busy;picker.addEventListener("change",()=>{if(picker.value)assign(index,picker.value);picker.value=""});
+  actions.append(picker);
+  if(owner)actions.append(createButton("آزادسازی","m2-slot-clear",()=>assign(index,null),busy));
+  card.append(heading,body,actions);slots.append(card);
+ });
  updateSidebarTooltips();
 }
 function layout(type){
@@ -5724,54 +5925,57 @@ function apply(type){
   const raw=layout(type);
   currentLayout=combinedLayout(raw);
   remoteActivate({target:{}},JSON.stringify(raw));
+  render();
   return true;
  }catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");return false;}
 }
-async function assign(slot,stream){
- const n=Number(slot),key=n+1;
+async function moveSlot(fromIndex,toIndex){
+ if(fromIndex===toIndex||fromIndex<0||fromIndex>4||toIndex<0||toIndex>4)return;
+ const moving=slotOwner(fromIndex);if(!moving)return;
+ await assign(toIndex,moving,{allowSwap:true});
+}
+async function assign(slotIndex,stream,options={}){
+ const n=Number(slotIndex),key=n+1;
  if(!Number.isInteger(n)||n<0||n>4||pendingSlots.has(n))return;
  const selected=stream?String(stream):null;
  const destinationOwner=slotOwner(n);
  if(!selected&&!destinationOwner)return;
  if(selected===destinationOwner)return;
- if(selected&&!sources().includes(selected)){msg("منبع دیگر در دسترس نیست؛ فهرست منابع را تازه‌سازی کنید.");refresh();return}
- const sourceSlot=selected?Object.keys(guestPositions).find(k=>guestPositions[k]===selected):null;
- const lockedSlots=new Set([n]);
- if(sourceSlot)lockedSlots.add(Number(sourceSlot)-1);
- if(Array.from(lockedSlots).some(index=>pendingSlots.has(index)))return;
- let displacedCleared=false;
- lockedSlots.forEach(index=>pendingSlots.add(index));render();
+ if(selected&&!resourceState.sourceIDs.includes(selected)&&!sources().includes(selected)){msg("این منبع دیگر در فهرست منابع نیست؛ ابتدا همگام‌سازی کنید.");refreshResources();return}
+ const sourceEngineSlot=selected?sourceSlot(selected):null;
+ const sourceIndex=sourceEngineSlot?sourceEngineSlot-1:null;
+ if(sourceIndex!==null&&sourceIndex===n)return;
+ const wantsSwap=!!(selected&&destinationOwner&&sourceIndex!==null&&options.allowSwap);
+ if(selected&&destinationOwner&&destinationOwner!==selected&&!wantsSwap){
+  if(!confirm("جایگاه "+key+" اشغال است. منبع فعلی جایگزین شود؟ منبع قبلی از جایگاه خارج می‌شود اما اتصال آن قطع نخواهد شد."))return;
+ }
+ const locked=new Set([n]);if(sourceIndex!==null)locked.add(sourceIndex);
+ if(Array.from(locked).some(index=>pendingSlots.has(index)))return;
+ locked.forEach(index=>pendingSlots.add(index));resourceState.activeOperation={type:selected?"assign":"clear",source:selected,destination:key};render();
+ let destinationCleared=false,sourceCleared=false;
  try{
   if(!selected){
    await sendEngineAction("setslot",destinationOwner,0);
   }else{
-   if(destinationOwner&&destinationOwner!==selected){
-    await sendEngineAction("setslot",destinationOwner,0);
-    displacedCleared=true;
-   }
+   if(destinationOwner&&destinationOwner!==selected){await sendEngineAction("setslot",destinationOwner,0);destinationCleared=true}
    await sendEngineAction("setslot",selected,key);
+   if(wantsSwap&&sourceIndex!==null){
+    await sendEngineAction("setslot",destinationOwner,sourceEngineSlot);
+    sourceCleared=true;
+   }
   }
-  await requestGuestList();
-  if(selected&&guestPositions[key]!==selected)throw new Error("موتور فرمان را تأیید کرد، اما تخصیص جدید در فهرست جایگاه‌ها تأیید نشد.");
-  if(!selected&&guestPositions[key])throw new Error("موتور جایگاه را هنوز آزادشده گزارش نکرده است.");
-  if(displacedCleared&&sourceSlot&&guestPositions[sourceSlot]===selected){
-   throw new Error("وضعیت جابه‌جایی منابع با پاسخ موتور هم‌خوانی ندارد.");
-  }
-  if(apply(activeLayout))msg(selected?"تخصیص منبع تأیید شد.":"جایگاه با موفقیت آزاد شد؛ منبع در اتاق باقی ماند.");
+  const sync=await refreshResources({quiet:true,force:true});
+  if(!sync.slotSnapshotValid)throw new Error("فرمان ارسال شد، اما Snapshot معتبر جایگاه‌ها از موتور دریافت نشد؛ وضعیت موفق فرض نشد.");
+  if(selected&&guestPositions[key]!==selected)throw new Error("تخصیص جدید در وضعیت تأییدشده موتور دیده نشد.");
+  if(!selected&&guestPositions[key])throw new Error("موتور هنوز جایگاه را آزاد گزارش نکرده است.");
+  if(wantsSwap&&sourceIndex!==null&&guestPositions[sourceEngineSlot]!==destinationOwner)throw new Error("جابجایی دو جایگاه به‌طور کامل تأیید نشد.");
+  if(apply(activeLayout))msg(!selected?"جایگاه آزاد شد؛ اتصال منبع حفظ شد.":wantsSwap?"جایگاه‌ها با موفقیت جابه‌جا شدند.":"منبع به جایگاه جدید منتقل شد.");
  }catch(e){
-  console.error("Mixer2 slot operation failed",e);
-  if(displacedCleared&&destinationOwner){
-   try{
-    await requestGuestList(1800);
-    const destinationStillOccupied=!!guestPositions[key];
-    const ownerAlreadyRestored=Object.values(guestPositions).includes(destinationOwner);
-    if(!destinationStillOccupied&&!ownerAlreadyRestored)await sendEngineAction("setslot",destinationOwner,key,2200);
-   }catch(rollbackError){console.error("Slot rollback failed",rollbackError)}
-  }
-  try{await requestGuestList(1800)}catch(refreshError){console.error("Slot state refresh failed",refreshError)}
+  console.error("Mixer2 resource operation failed",e);
+  try{await refreshResources({quiet:true,force:true})}catch(syncError){console.error("Post-failure state refresh failed",syncError)}
   msg(e.message||"تغییر جایگاه انجام نشد؛ وضعیت موتور دوباره بررسی شد.");
  }finally{
-  lockedSlots.forEach(index=>pendingSlots.delete(index));render();
+  locked.forEach(index=>pendingSlots.delete(index));resourceState.activeOperation=null;render();
  }
 }
 function mixer2BaseURL(){
@@ -5813,22 +6017,49 @@ async function mixer2CopyLink(inputId){
  }catch(e){console.error("Clipboard copy failed",e);msg("کپی خودکار انجام نشد؛ لینک را دستی انتخاب و کپی کنید.")}
 }
 let sourcePoll=null;
-function requestSources(){
- if(typeof iframe==="undefined"||!iframe||!iframe.contentWindow)return;
- try{
-  const origin=new URL(iframe.src,location.href).origin;
-  iframe.contentWindow.postMessage({getStreamIDs:true,cib:nextCallbackId("stream-ids")},origin);
-  requestGuestList().catch(e=>console.warn("Guest list refresh failed",e));
- }catch(e){console.error("Source refresh failed",e)}
+async function refreshResources(options={}){
+ if(refreshInFlight&&!options.force)return refreshInFlight;
+ const sequence=++refreshSequence;
+ const run=(async()=>{
+  resourceState.engine="syncing";
+  if(!options.quiet)msg("در حال دریافت وضعیت تازه از موتور…");
+  render();
+  const results=await Promise.allSettled([
+   requestEngineSnapshot("streamIDs"),
+   requestEngineSnapshot("guestList")
+  ]);
+  if(sequence!==refreshSequence)return {stale:true,slotSnapshotValid:resourceState.slotSnapshotValid};
+  const streams=results[0],guests=results[1];
+  if(streams.status==="fulfilled"){
+   resourceState.sourceIDs=streams.value.slice();
+   streamIDs=streams.value.slice();
+  }
+  if(guests.status==="fulfilled"){
+   syncGuestPositions(guests.value);
+  }
+  const success=streams.status==="fulfilled"||guests.status==="fulfilled";
+  resourceState.engine=success?"ready":"error";
+  resourceState.lastSync=success?Date.now():resourceState.lastSync;
+  resourceState.lastError=success?null:[streams.reason?.message,guests.reason?.message].filter(Boolean).join(" | ");
+  render();
+  if(!options.quiet){
+   if(success)msg(streams.status==="fulfilled"&&guests.status==="fulfilled"?"فهرست منابع و جایگاه‌ها به‌روز شد.":"اطلاعات موتور به‌صورت ناقص دریافت شد؛ وضعیت جایگاه‌ها را بررسی کنید.");
+   else msg("دریافت اطلاعات از موتور ناموفق بود.");
+  }
+  return {success,slotSnapshotValid:resourceState.slotSnapshotValid,streams,guests};
+ })();
+ refreshInFlight=run;
+ try{return await run}finally{if(refreshInFlight===run)refreshInFlight=null}
 }
+function requestSources(){return refreshResources({quiet:true})}
 function engineReady(){
  let hint=$("#m2Hint"),status=$("#m2Status");
  if(hint)hint.classList.add("off");
- if(status)status.textContent="موتور تصویری آماده است";updateSidebarTooltips();
- requestSources();
- if(sourcePoll===null)sourcePoll=setInterval(requestSources,5000);
+ if(status)status.textContent="موتور تصویری آماده است";resourceState.engine="ready";updateSidebarTooltips();
+ refreshResources({quiet:true,force:true});
+ if(sourcePoll===null)sourcePoll=setInterval(()=>refreshResources({quiet:true}),7000);
 }
-function engineFailed(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hint.textContent="بارگذاری موتور تصویری ناموفق بود. اتصال و مسیر index.html را بررسی کنید.";hint.classList.remove("off")}if(status)status.textContent="خطا در بارگذاری موتور"}
+function engineFailed(){resourceState.engine="error";let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hint.textContent="بارگذاری موتور تصویری ناموفق بود. اتصال و مسیر index.html را بررسی کنید.";hint.classList.remove("off")}if(status)status.textContent="خطا در بارگذاری موتور";render()}
 function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");mixer2BuildRoomLinks();render()}
 window.mixer2Activate=activate;window.mixer2EngineLoaded=engineReady;window.mixer2EngineFailed=engineFailed;window.mixer2RenderSources=render;
 
@@ -5838,7 +6069,7 @@ $("#m2CopyGuest").addEventListener("click",()=>mixer2CopyLink("#m2GuestLink"));
 $("#m2CopyScene").addEventListener("click",()=>mixer2CopyLink("#m2SceneLink"));
 queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
-function refresh(){requestSources();msg("درخواست تازه‌سازی منابع ارسال شد.");updateSidebarTooltips()}
+function refresh(){refreshResources({quiet:false,force:true})}
 $("#m2Refresh").onclick=refresh;$("#m2Refresh2").onclick=refresh;
 $("#m2Director").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:false,layout:currentLayout},new URL(iframe.src,location.href).origin)};
 $("#m2Preview").onclick=()=>{if(iframe?.contentWindow)iframe.contentWindow.postMessage({previewMode:true,layout:currentLayout},new URL(iframe.src,location.href).origin)};
