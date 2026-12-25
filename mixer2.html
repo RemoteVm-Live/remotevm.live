@@ -1327,13 +1327,13 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 			<span id="lastSavedRoom" class="hidden">
 				<br /><br />
 				<label for="savedroomname">
-					<input name="savedroomname" autocorrect="off"   autocapitalize="off" id="savedroomname" type="text" disabled placeholder="Room Name" /></label>
+					<input name="savedroomname" autocorrect="off"   autocapitalize="off" id="savedroomname" type="text" disabled placeholder="نام اتاق" /></label>
 				<label for="savedroompassword" id="savedpasswordlabel"><br />
-					<input name="savedroompassword" autocorrect="off"  autocapitalize="off" id="savedroompassword" disabled type="password" placeholder="Room Password"/></label>
+					<input name="savedroompassword" autocorrect="off"  autocapitalize="off" id="savedroompassword" disabled type="password" placeholder="رمز اتاق"/></label>
 				<button onclick="startLastRoom();">بازگردانی اتاق قبلی</button>
 			</span>
 			<br /><br />
-			</div></div></div><div id="iframeContainer" class="tFadeStart">
+			</div></div><div id="iframeContainer" class="tFadeStart">
 		<div id='canvas' class="hidden">
 		</div>
 	</div>
@@ -4468,10 +4468,10 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		if (event.target && event.target.obsSceneName && syncOBS){
 			var obsCommand = {"action": "setCurrentScene", "value": event.target.obsSceneName};
 			log({"scene":"0", "layout":combined, "obsCommand": obsCommand});
-			iframe.contentWindow.postMessage({"scene":"0", "layout":combined, "obsCommand": obsCommand}, '*');
+			iframe.contentWindow.postMessage({"scene":"0", "layout":combined, "obsCommand": obsCommand}, new URL(iframe.src, location.href).origin);
 		} else {
 			log({"scene":"0", "layout":combined});
-			iframe.contentWindow.postMessage({"scene":"0", "layout":combined}, '*');
+			iframe.contentWindow.postMessage({"scene":"0", "layout":combined}, new URL(iframe.src, location.href).origin);
 		}
 	}
 	
