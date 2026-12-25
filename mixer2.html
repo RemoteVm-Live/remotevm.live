@@ -3140,6 +3140,13 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		
 		eventer(messageEvent, function (e) {
 			if (e.source != iframe.contentWindow){return} // reject messages send from other iframes
+			if (!e.data || typeof e.data !== "object") { return; }
+			
+			if (e.data.streamIDs && typeof e.data.streamIDs === "object") {
+				streamIDs = Array.isArray(e.data.streamIDs) ? e.data.streamIDs.slice() : Object.keys(e.data.streamIDs);
+				updateList();
+				if (typeof window.mixer2RenderSources === "function") window.mixer2RenderSources();
+			}
 			
 			if ("gotChat" in e.data){
 				messageList.push(e.data.gotChat);
@@ -5449,10 +5456,10 @@ function layout(type){
 }
 function apply(type){activeLayout=type;queryAll("[data-layout]").forEach(b=>b.classList.toggle("active",b.dataset.layout===type));try{currentLayout=combinedLayout(layout(type));remoteActivate({target:{}},JSON.stringify(layout(type)));msg("چیدمان انتخاب‌شده به موتور ارسال شد.");}catch(e){console.error(e);msg("ارسال چیدمان انجام نشد.");}}
 function assign(slot){if(!selected){msg("ابتدا یک منبع انتخاب کنید.");return}let item=$("#sid_"+CSS.escape(selected)),target=$('#col1 .empty[data-slot="'+slot+'"]');if(!item||!target){msg("منبع یا جایگاه در دسترس نیست.");return}try{drop({preventDefault(){},dataTransfer:{getData(){return item.id}},target});render();msg("منبع به جایگاه "+slot+" اختصاص یافت.");}catch(e){console.error(e);msg("تخصیص منبع ناموفق بود.")}}
-function engineReady(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint)hint.classList.add("off");if(status)status.textContent="موتور تصویری آماده است"}
+function engineReady(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint)hint.classList.add("off");if(status)status.textContent="موتور تصویری آماده است";setTimeout(refresh,250);setTimeout(refresh,1200)}
 function engineFailed(){let hint=$("#m2Hint"),status=$("#m2Status");if(hint){hint.textContent="بارگذاری موتور تصویری ناموفق بود. اتصال و مسیر index.html را بررسی کنید.";hint.classList.remove("off")}if(status)status.textContent="خطا در بارگذاری موتور"}
 function activate(){let shell=$("#mixer2");if(!shell)return;shell.style.display="block";let c=$("#iframeContainer"),mount=$("#m2Mount");if(c&&mount&&c.parentNode!==mount)mount.append(c);let f=$("#vdoninja");if(f){let status=$("#m2Status");if(status)status.textContent="در حال بارگذاری موتور تصویری…";if(!f.dataset.m2LifecycleBound){f.dataset.m2LifecycleBound="1";f.addEventListener("load",engineReady);f.addEventListener("error",engineFailed)}try{if(f.contentDocument&&f.contentDocument.readyState==="complete")engineReady()}catch(e){}}let room=$("#m2Room");if(room)room.textContent="اتاق: "+(typeof roomname!=="undefined"&&roomname?roomname:"—");render()}
-window.mixer2Activate=activate;window.mixer2EngineLoaded=engineReady;window.mixer2EngineFailed=engineFailed;
+window.mixer2Activate=activate;window.mixer2EngineLoaded=engineReady;window.mixer2EngineFailed=engineFailed;window.mixer2RenderSources=render;
 $("#m2Slots").addEventListener("click",e=>{let b=e.target.closest("[data-slot]");if(b)assign(b.dataset.slot)});
 queryAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>apply(b.dataset.layout)));
 $("#m2Apply").onclick=()=>apply(activeLayout);
