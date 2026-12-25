@@ -6063,9 +6063,7 @@ async function refreshResources(options={}){
    resourceState.sourceIDs=streams.value.slice();
    streamIDs=streams.value.slice();
   }
-  if(guests.status==="fulfilled"){
-   syncGuestPositions(guests.value);
-  }
+  // The matching callback handler applies only generation-safe authoritative snapshots.
   const success=streams.status==="fulfilled"||guests.status==="fulfilled";
   resourceState.engine=success?"ready":"error";
   resourceState.lastSync=success?Date.now():resourceState.lastSync;
