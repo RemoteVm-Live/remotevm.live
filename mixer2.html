@@ -1644,6 +1644,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 	}
 	
 	var streamIDs = [];
+	var sourceSeen = new Map();
 	var slotsNeeded = 1;
 	var lastLayout = {"scene":"0", "layout":false};
 	var lastLayoutRaw = false;
@@ -3183,8 +3184,16 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 			if (e.data.streamIDs && typeof e.data.streamIDs === "object") {
 				const received = Array.isArray(e.data.streamIDs) ? e.data.streamIDs : Object.keys(e.data.streamIDs);
 				const next = Array.from(new Set(received.filter(id => typeof id === "string" && id.length > 0 && id !== "undefined" && id !== "false")));
-				const changed = JSON.stringify(streamIDs) !== JSON.stringify(next);
-				streamIDs = next;
+				// A director snapshot may be incomplete while switching layouts.
+				// Keep recently observed sources through transient missing snapshots.
+				const now = Date.now();
+				for (const id of next) sourceSeen.set(id, now);
+				for (const [id, seen] of sourceSeen) {
+					if (now - seen > 30000 && !Object.values(guestPositions).includes(id)) sourceSeen.delete(id);
+				}
+				const merged = Array.from(sourceSeen.keys());
+				const changed = JSON.stringify(streamIDs) !== JSON.stringify(merged);
+				streamIDs = merged;
 				if (changed) {
 					updateList();
 					if (typeof window.mixer2RenderSources === "function") window.mixer2RenderSources();
