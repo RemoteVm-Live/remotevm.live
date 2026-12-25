@@ -6070,6 +6070,8 @@ async function refreshResources(options={}){
   resourceState.engine=success?"ready":"error";
   resourceState.lastSync=success?Date.now():resourceState.lastSync;
   resourceState.lastError=success?null:[streams.reason?.message,guests.reason?.message].filter(Boolean).join(" | ");
+  const status=$("#m2Status");
+  if(status)status.textContent=success?"اتصال برقرار · "+resourceState.sourceIDs.length+" منبع": "خطا در همگام‌سازی منابع";
   render();
   if(!options.quiet){
    if(success)msg(streams.status==="fulfilled"&&guests.status==="fulfilled"?"فهرست منابع و جایگاه‌ها به‌روز شد.":"اطلاعات موتور به‌صورت ناقص دریافت شد؛ وضعیت جایگاه‌ها را بررسی کنید.");
