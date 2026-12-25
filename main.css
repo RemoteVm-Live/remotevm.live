@@ -3835,13 +3835,17 @@ video::-webkit-media-controls-panel {
 }
 
 .darktheme .popup-message {
-	background-color: var(--discord-grey-1);
-	border-color: var(--discord-grey-3);
-	color: var(--discord-text);
-	box-shadow: 1px 1px 3px black;
+	--popup-bg: var(--discord-grey-1);
+	--popup-text: var(--discord-text);
+	--popup-border: var(--discord-grey-3);
+	--popup-shadow: 1px 1px 3px black;
 }
 
 .popup-message {
+	--popup-bg: var(--lighttheme-1);
+	--popup-text: var(--lighttheme-text);
+	--popup-border: #dfdfdf;
+	--popup-shadow: 1px 1px 2px #cfcfcf;
 	font-family: 'Vazirmatn', Tahoma, sans-serif;
 	font-size: 0.95rem;
 	line-height: 1.8;
@@ -3853,9 +3857,10 @@ video::-webkit-media-controls-panel {
 	padding: 5px;
 	border-radius: 4px;
 	min-width: 180px;
-	background-color: #fff;
-	border: solid 1px #dfdfdf;
-	box-shadow: 1px 1px 2px #cfcfcf;
+	background-color: var(--popup-bg);
+	color: var(--popup-text);
+	border: solid 1px var(--popup-border);
+	box-shadow: var(--popup-shadow);
 }
 
 .darktheme .popup-message ul {
