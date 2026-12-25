@@ -1797,7 +1797,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		var msg = document.getElementById('chatInput').value;
 		msg = sanitize(msg);
 		if (msg==""){return;}
-		iframe.contentWindow.postMessage({ sendChat: msg }, "*"); 
+		iframe.contentWindow.postMessage({ sendChat: msg }, new URL(iframe.src, location.href).origin); 
 		document.getElementById('chatInput').value = "";
 		
 		var message = {};
@@ -2412,7 +2412,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 				getById("advancedMode").checked = true;
 			}
 			if (iframe && iframe.contentWindow){
-				iframe.contentWindow.postMessage({"advancedMode":advancedMode}, '*');
+				iframe.contentWindow.postMessage({"advancedMode":advancedMode}, new URL(iframe.src, location.href).origin);
 			}
 		}
 		if (savedSession.settings && ("absolutePixel" in savedSession.settings)){
@@ -2502,9 +2502,9 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 	
 	if (iframe){
 		if (remoteSyncOBS){
-			iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, "*"); 
+			iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, new URL(iframe.src, location.href).origin); 
 		} else {
-			iframe.contentWindow.postMessage({ layouts: savedSession.layouts }, "*"); 
+			iframe.contentWindow.postMessage({ layouts: savedSession.layouts }, new URL(iframe.src, location.href).origin); 
 		}
 	}
 	
@@ -2523,11 +2523,11 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 	function submitChange2(element){
 		if (element.checked){
 			assignSlotToGuest=true;
-			iframe.contentWindow.postMessage({"slotmode":1}, '*');
+			iframe.contentWindow.postMessage({"slotmode":1}, new URL(iframe.src, location.href).origin);
 		} else { // do not assign guests to slots automatically
 			element.removeAttribute('checked');
 			assignSlotToGuest=false
-			iframe.contentWindow.postMessage({"slotmode":2}, '*');;
+			iframe.contentWindow.postMessage({"slotmode":2}, new URL(iframe.src, location.href).origin);;
 		}
 		saveSession();
 	}
@@ -2546,11 +2546,11 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		if (element.checked){
 			remoteSyncOBS=true;
 			if (iframe){
-				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, "*"); 
+				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, new URL(iframe.src, location.href).origin); 
 			}
 		} else { // do not assign guests to slots automatically
 			if (iframe){
-				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: false}, "*"); 
+				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: false}, new URL(iframe.src, location.href).origin); 
 			}
 			element.removeAttribute('checked');
 			remoteSyncOBS=false
@@ -2574,11 +2574,11 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 	
 	function toggleAdvanced(element){
 		if (element.checked){
-			iframe.contentWindow.postMessage({"advancedMode":true}, '*');
+			iframe.contentWindow.postMessage({"advancedMode":true}, new URL(iframe.src, location.href).origin);
 			advancedMode = true;
 		} else {
 			element.removeAttribute('checked');
-			iframe.contentWindow.postMessage({"advancedMode":false}, '*');
+			iframe.contentWindow.postMessage({"advancedMode":false}, new URL(iframe.src, location.href).origin);
 			advancedMode = false;
 		}
 		saveSession();
@@ -2919,7 +2919,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		
 		<!-- var button = document.createElement("button"); -->
 		<!-- button.innerHTML = "Refresh list &#x21bb;";  -->
-		<!-- button.onclick = function(){iframe.contentWindow.postMessage({"getStreamIDs":true}, '*');}; -->
+		<!-- button.onclick = function(){iframe.contentWindow.postMessage({"getStreamIDs":true}, new URL(iframe.src, location.href).origin);}; -->
 		<!-- button.style.display = "block"; -->
 		<!-- button.classList.add("menuButton"); -->
 		<!-- document.getElementById("sources").appendChild(button); -->
@@ -2973,7 +2973,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 			this.state = !this.state; 
 			this.dataset.state = this.state;
 			
-			iframe.contentWindow.postMessage({"previewMode":this.state, "layout":currentLayout, "target": "*"}, '*');
+			iframe.contentWindow.postMessage({"previewMode":this.state, "layout":currentLayout, "target": "*"}, new URL(iframe.src, location.href).origin);
 			if (this.state){
 				this.innerHTML = "Director View &#x21bb;"; 
 				iframe.classList.add("aspectRatio");
@@ -3107,9 +3107,9 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 		
 		iframe.onload = function(){
 			if (remoteSyncOBS){
-				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, "*"); 
+				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, new URL(iframe.src, location.href).origin); 
 			} else {
-				iframe.contentWindow.postMessage({ layouts: savedSession.layouts }, "*"); 
+				iframe.contentWindow.postMessage({ layouts: savedSession.layouts }, new URL(iframe.src, location.href).origin); 
 			}
 		}
 		
@@ -3269,7 +3269,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 							layoutIssue.UUID = e.data.UUID;
 						}
 						layoutIssue.scene = lastLayout.scene
-						iframe.contentWindow.postMessage(lastLayout, '*');
+						iframe.contentWindow.postMessage(lastLayout, new URL(iframe.src, location.href).origin);
 					}
 				}
 				
@@ -3281,7 +3281,7 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 						if (e.data.UUID){
 							layoutIssue.UUID = e.data.UUID;
 						}
-						iframe.contentWindow.postMessage(lastLayout, '*');
+						iframe.contentWindow.postMessage(lastLayout, new URL(iframe.src, location.href).origin);
 					}
 				}
 				
@@ -5278,9 +5278,9 @@ function settings() {
 		
 		if (iframe){
 			if (remoteSyncOBS){
-				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, "*"); 
+				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, new URL(iframe.src, location.href).origin); 
 			} else {
-				iframe.contentWindow.postMessage({ layouts: savedSession.layouts }, "*"); 
+				iframe.contentWindow.postMessage({ layouts: savedSession.layouts }, new URL(iframe.src, location.href).origin); 
 			}
 		}
 		log(getStorage(savedSessionStorageKey || "savedSession"));
@@ -5321,7 +5321,7 @@ function settings() {
 		  iframe.contentWindow.postMessage({ 
 			getSnapshotBySlot: parseInt(eles[i].slot) + 1, // Add 1 to match the slot ID system
 			cib: Date.now()
-		  }, "*");
+		  }, new URL(iframe.src, location.href).origin);
 		}
 	  }
 	}
