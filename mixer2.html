@@ -1207,7 +1207,13 @@
 	  border-top: 0;
 	}
 	
-.m2-slot-card{display:flex;align-items:stretch;gap:6px;min-width:0;border:1px solid var(--border,#77889955);border-radius:12px;padding:4px}.m2-slot-card .slot{flex:1;min-width:0;text-align:right;display:flex;flex-direction:column;gap:4px}.m2-slot-card .slot small{overflow-wrap:anywhere;opacity:.8}.m2-slot-card.occupied{border-color:#38a99b}.m2-slot-clear{display:grid;place-items:center;min-width:36px;border:0;border-radius:8px;color:#d65b60;background:transparent;cursor:pointer}.m2-slot-clear:hover{background:#d65b6022}.m2-slot-clear:focus-visible{outline:2px solid currentColor}
+.m2-slot-card{position:relative;min-width:0;border:1px solid var(--m2-line,#77889955);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.m2-slot-card.occupied{border-color:var(--m2-accent,#38a99b)}
+.m2-slot-card .m2-slot-title{font-size:.9rem;font-weight:600;padding-inline-end:24px}
+.m2-slot-card .m2-slot-select{width:100%;min-width:0;box-sizing:border-box;padding:6px 8px;border:1px solid var(--m2-line,#77889955);border-radius:7px;background:var(--m2-soft,#f7f8f5);color:var(--m2-text,#172c30);font:inherit;font-size:.85rem;cursor:pointer}
+.m2-slot-card .m2-slot-clear{position:absolute;inset-inline-end:6px;top:6px;display:grid;place-items:center;width:24px;height:24px;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:5px;color:#d65b60;background:transparent;cursor:pointer}
+.m2-slot-card .m2-slot-clear:hover{background:#d65b6022}
+.m2-slot-card :focus-visible{outline:2px solid var(--m2-accent,#087f78);outline-offset:2px}
 </style>
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-Variable-font-face.css">
@@ -1279,8 +1285,8 @@ html,body{margin:0!important;padding:0!important;width:100%;min-height:100%;posi
 <button class="template" data-layout="split"><b>◫</b>دو قاب کنار هم<small>تقسیم مساوی تصویر</small></button>
 <button class="template" data-layout="grid"><b>▦</b>چهار قاب<small>چیدمان شبکه‌ای</small></button><button class="template" data-layout="guests"><b>▦</b>چهار مهمان<small>چهار منبع مهمان بدون قاب مدرس</small></button>
 <button class="template" data-layout="pip"><b>▣</b>تصویر در تصویر<small>قاب کوچک روی محتوا</small></button></div></div></section>
-<aside class="side"><div class="card"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منبع را انتخاب کنید و سپس جایگاه مقصد را بزنید. برای آزادکردن جایگاه پر، بدون انتخاب منبع روی همان جایگاه کلیک کنید.</p></div>
-<div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"></div><p class="note">ابتدا منبع و سپس جایگاه مقصد را انتخاب کنید. برای آزادسازی از دکمه سطل همان کارت استفاده کنید؛ منبع از فهرست حذف نمی‌شود.</p></div>
+<aside class="side"><div class="card"><div class="head"><span>منابع تصویری اتاق</span><button id="m2Refresh2">تازه‌سازی</button></div><div class="sources" id="m2Sources"><div class="note">پس از اتصال اتاق، منابع اینجا نمایش داده می‌شوند.</div></div><p class="note">منابع متصل در این فهرست نمایش داده می‌شوند.</p></div>
+<div class="card"><div class="head"><span>جایگاه‌های منابع</span><span class="muted">تخصیص دستی</span></div><div class="slots" id="m2Slots"></div><p class="note">منبع را از منوی هر جایگاه انتخاب کنید. سطل همان کارت فقط جایگاه را آزاد می‌کند.</p></div>
 <div class="card" id="m2LinksCard">
  <div class="head"><span>لینک‌های اتاق</span><span class="muted" id="m2LinkRoom">پس از ورود فعال می‌شود</span></div>
  <div class="m2-link-block">
@@ -5469,30 +5475,31 @@ function settings() {
 (function(){
 "use strict";
 const $=s=>document.querySelector(s); const queryAll=s=>Array.from(document.querySelectorAll(s));
-let selected=null, activeLayout="teacher";
+let activeLayout="teacher";
 const msg=t=>{let e=$("#m2Toast");e.textContent=t;e.classList.add("show");clearTimeout(msg.t);msg.t=setTimeout(()=>e.classList.remove("show"),2200)};
 function sources(){return Array.from(new Set((Array.isArray(streamIDs)?streamIDs:[]).map(String)))}
 function slotOwner(n){return guestPositions[n+1]||null}
 function render(){
  const box=$("#m2Sources"),slots=$("#m2Slots");if(!box||!slots)return;
  const items=sources();box.replaceChildren();slots.replaceChildren();
- if(selected&&!items.includes(selected))selected=null;
  if(!items.length){const note=document.createElement("div");note.className="note";note.textContent="هنوز منبع تصویری دریافت نشده است.";box.append(note)}
  items.forEach(id=>{
-  const btn=document.createElement("button");btn.type="button";btn.className="source"+(selected===id?" active":"");btn.textContent=id;btn.setAttribute("aria-pressed",String(selected===id));
-  btn.onclick=()=>{selected=selected===id?null:id;render()};box.append(btn);
+  const label=document.createElement("span");label.className="source";label.textContent=id;box.append(label);
  });
- for(let n=0;n<5;n++){
+ for(let n=0;n<=4;n++){
   const owner=slotOwner(n),card=document.createElement("div");card.className="m2-slot-card"+(owner?" occupied":"");
-  const pick=document.createElement("button");pick.type="button";pick.className="slot";pick.dataset.slot=String(n);
-  const title=document.createElement("span");title.textContent="جایگاه "+n;
-  const detail=document.createElement("small");detail.textContent=owner||"خالی";
-  pick.append(title,detail);pick.setAttribute("aria-label","تخصیص منبع به جایگاه "+n);
-  pick.onclick=()=>{if(!selected){msg("ابتدا یک منبع را انتخاب کنید.");return}assign(n,selected)};
-  card.append(pick);
+  const title=document.createElement("span");title.className="m2-slot-title";title.textContent=n===0?"جایگاه مدرس (۰)":"جایگاه "+n;
+  const pick=document.createElement("select");pick.className="m2-slot-select";pick.setAttribute("aria-label","انتخاب منبع جایگاه "+n);
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="انتخاب منبع";placeholder.disabled=true;pick.append(placeholder);
+  const choices=owner&&!items.includes(String(owner))?[...items,String(owner)]:items;
+  choices.forEach(id=>{const option=document.createElement("option");option.value=id;option.textContent=id;pick.append(option)});
+  pick.value=owner?String(owner):"";
+  pick.disabled=!choices.length;
+  pick.onchange=()=>{if(pick.value)assign(n,pick.value)};
+  card.append(title,pick);
   if(owner){
    const clear=document.createElement("button");clear.type="button";clear.className="m2-slot-clear";clear.title="آزادسازی جایگاه";clear.setAttribute("aria-label","آزادسازی جایگاه "+n);
-   clear.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
+   clear.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
    clear.onclick=()=>assign(n,null);card.append(clear);
   }
   slots.append(card);
@@ -5535,7 +5542,7 @@ function assign(slot,stream){
  for(const el of queryAll("#col1 .empty[data-slot]")){
   const used=!!guestPositions[el.dataset.slot];el.classList.toggle("hidden",used);el.style.display=used?"none":"";
  }
- selected=null;render();
+ render();
  if(apply(activeLayout))msg(stream?"منبع به جایگاه تخصیص یافت.":"جایگاه آزاد شد؛ منبع در فهرست باقی می‌ماند.");
 }
 function mixer2BaseURL(){
