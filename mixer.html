@@ -39,7 +39,7 @@
 		padding:0;
 		margin:0;
 		background-color: #c9c9c9;
-		font-family: 'Sora', sans-serif;
+		font-family: 'Vazirmatn', Tahoma, sans-serif;
 		overflow: auto;
 		position: absolute;
 		border-radius: 50px;
@@ -332,6 +332,7 @@
 		 width: 92%;
 	}
 	button{
+		font: inherit;
 		user-select: none;
 		padding:5px;
 		margin:5px;
@@ -873,6 +874,10 @@
 	}
 	
 	.popup-message {
+		font-family: 'Vazirmatn', Tahoma, sans-serif;
+		font-size: 0.95rem;
+		line-height: 1.8;
+		direction: rtl;
 		display: none;
 		align-text: center;
 		position: absolute;
@@ -5027,21 +5032,19 @@ function settings() {
 
 	function copyToClipboard(elementId) {
 		const copyText = document.getElementById(elementId);
-		copyText.select();
-		copyText.setSelectionRange(0, 99999); // For mobile devices
-		document.execCommand("copy");
-		
-		// Optional: Show a message that the text was copied
-		alert("Copied to clipboard");
-	}
+		if (!copyText) return;
 
-	function copyToClipboard(elementId) {
-		const copyText = document.getElementById(elementId);
 		copyText.select();
 		copyText.setSelectionRange(0, 99999); // For mobile devices
-		document.execCommand("copy");
-		
-		alert("Copied to clipboard");
+		const copied = document.execCommand("copy");
+
+		const message = copied
+			? "متن با موفقیت کپی شد."
+			: "کپی خودکار انجام نشد؛ متن را دستی کپی کنید.";
+		popupMessage({
+			clientX: window.innerWidth / 2,
+			clientY: window.innerHeight / 2
+		}, message);
 	}
 
 	function closeExportModal() {
